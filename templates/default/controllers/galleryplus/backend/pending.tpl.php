@@ -53,7 +53,7 @@
         </tbody>
     </table>
 
-    <?php echo html_pagebar($page, $perpage, $total, href_to('admin', 'controllers', ['edit', 'galleryplus', 'pending', '%s'])); ?>
+    <?php echo html_pagebar($page, $perpage, $total, href_to('admin', 'controllers', ['edit', 'galleryplus', 'pending'])); ?>
 
     <script>
     var gpApproveUrl = '<?php echo href_to('admin', 'controllers', ['edit', 'galleryplus', 'approve']); ?>';

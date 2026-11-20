@@ -1216,6 +1216,27 @@ class modelGalleryplus extends cmsModel {
                 } elseif ($user_id && $user_id == $owner_id) {
                     $p['is_adult'] = false;
                     $result[] = $p;
+                } elseif ($user_id) {
+                    $is_admin_viewer = (int)cmsUser::get('id') === (int)$user_id && cmsUser::isAdmin();
+                    $is_mod_viewer = false;
+                    if (!$is_admin_viewer && cmsCore::isModelExists('moderation')) {
+                        try {
+                            $mod = cmsCore::getModel('moderation');
+                            if ($mod && method_exists($mod, 'userIsContentModerator')) {
+                                $is_mod_viewer = (bool)$mod->userIsContentModerator('galleryplus', $user_id);
+                            }
+                        } catch (\Throwable $e) { $is_mod_viewer = false; }
+                    }
+                    if ($is_admin_viewer || $is_mod_viewer) {
+                        $p['is_adult'] = false;
+                        $result[] = $p;
+                    } elseif ($show_adult) {
+                        if ($hide_underage && !$adult_confirmed) {
+                            continue;
+                        }
+                        $p['is_adult'] = true;
+                        $result[] = $p;
+                    }
                 } elseif ($show_adult) {
                     if ($hide_underage && !$adult_confirmed) {
                         continue;
@@ -1775,6 +1796,230 @@ class modelGalleryplus extends cmsModel {
         return $count;
     }
 
+//============================================================================//
+//  Мобильное API: Bearer-токены
+//============================================================================//
+
+    const API_TOKEN_TTL_DAYS = 90;
+
+    /**
+     * Получить пользователя по email напрямую из таблицы {users}.
+     * Нужно для API: cmsCore::getModel('users') в контексте экшена
+     * недоступен (модель ядра не инициализируется вне контроллера users).
+     */
+    public function getApiUserByEmail($email) {
+
+        $email = trim((string)$email);
+        if ($email === '') {
+            return false;
+        }
+
+        $sql = "SELECT * FROM `{#}users` WHERE `email` = '" . $this->db->escape($email) . "' LIMIT 1";
+
+        $result = $this->db->query($sql);
+        if (!$result) {
+            return false;
+        }
+
+        $row = $this->db->fetchAssoc($result);
+        $this->db->freeResult($result);
+
+        if (!$row || empty($row['id'])) {
+            return false;
+        }
+
+        return $row;
+    }
+
+    /**
+     * Проверка пароля пользователя.
+     * Поддерживает новый формат (password_hash) и старый (md5(md5(pass).salt)).
+     */
+    public function checkApiUserPassword($user_row, $password) {
+
+        if (!is_array($user_row) || (string)$password === '') {
+            return false;
+        }
+
+        if (!empty($user_row['password_hash'])) {
+            return password_verify($password, $user_row['password_hash']);
+        }
+
+        if (isset($user_row['password']) && isset($user_row['password_salt'])) {
+            return (md5(md5($password) . $user_row['password_salt']) === $user_row['password']);
+        }
+
+        return false;
+    }
+
+    // Автосоздание таблицы токенов. Нужно, чтобы API работало
+    // и при обновлении файлов вручную (без установщика).
+    public function ensureApiTables() {
+
+        if ($this->api_tables_is_ready) {
+            return true;
+        }
+
+        try {
+
+            if (!$this->db->isTableExists('galleryplus_api_tokens')) {
+                $this->db->query("CREATE TABLE IF NOT EXISTS `{#}galleryplus_api_tokens` (
+                    `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+                    `user_id` int(11) unsigned NOT NULL,
+                    `token_hash` varchar(64) NOT NULL,
+                    `token_hint` varchar(8) NOT NULL DEFAULT '',
+                    `device_name` varchar(100) NOT NULL DEFAULT '',
+                    `device_id` varchar(64) NOT NULL DEFAULT '',
+                    `ip` varchar(45) DEFAULT NULL,
+                    `user_agent` varchar(255) DEFAULT NULL,
+                    `is_active` tinyint(1) NOT NULL DEFAULT '1',
+                    `last_used_at` datetime DEFAULT NULL,
+                    `expires_at` datetime DEFAULT NULL,
+                    `date_pub` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`id`),
+                    UNIQUE KEY `token_hash` (`token_hash`),
+                    KEY `user_id` (`user_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+            }
+
+            $this->api_tables_is_ready = true;
+
+        } catch (\Throwable $e) {}
+
+        return $this->api_tables_is_ready;
+    }
+
+    public function generateApiToken($ttl_days = null) {
+
+        if ($ttl_days === null) {
+            $ttl_days = self::API_TOKEN_TTL_DAYS;
+        }
+        $ttl_days = (int)$ttl_days;
+
+        $token = bin2hex(random_bytes(32));
+
+        return [
+            'token'      => $token,
+            'token_hash' => hash('sha256', $token),
+            'token_hint' => substr($token, 0, 8),
+            'expires_at' => $ttl_days > 0 ? date('Y-m-d H:i:s', time() + $ttl_days * 86400) : null,
+        ];
+    }
+
+    public function createApiToken($user_id, $data = [], $ttl_days = null) {
+
+        $this->ensureApiTables();
+
+        $token = $this->generateApiToken($ttl_days);
+        $token['id'] = $this->insert('galleryplus_api_tokens', [
+            'user_id'     => (int)$user_id,
+            'token_hash'  => $token['token_hash'],
+            'token_hint'  => $token['token_hint'],
+            'device_name' => mb_substr((string)($data['device_name'] ?? ''), 0, 100),
+            'device_id'   => mb_substr((string)($data['device_id'] ?? ''), 0, 64),
+            'ip'          => $data['ip'] ?? null,
+            'user_agent'  => mb_substr((string)($data['user_agent'] ?? ''), 0, 255),
+            'is_active'   => 1,
+            'expires_at'  => $token['expires_at'],
+        ]);
+
+        return $token['id'] ? $token : false;
+    }
+
+    /**
+     * Ищет активный токен и возвращает контекст: id токена,
+     * строку пользователя из {users}. Просроченные/удалённые отсекаются.
+     */
+    public function getApiTokenContext($token) {
+
+        $this->ensureApiTables();
+
+        $token = trim((string)$token);
+        if ($token === '' || !preg_match('/^[a-f0-9]{64}$/i', $token)) {
+            return null;
+        }
+
+        $hash = $this->db->escape(hash('sha256', $token));
+
+        $sql = "SELECT t.id AS token_id, t.user_id, t.device_name, t.device_id, t.expires_at, t.is_active,
+                       u.id, u.nickname, u.slug, u.email, u.avatar, u.karma, u.rating, u.is_admin,
+                       u.groups, u.date_reg, u.is_deleted
+                FROM `{#}galleryplus_api_tokens` t
+                INNER JOIN `{#}users` u ON u.id = t.user_id
+                WHERE t.token_hash = '{$hash}'
+                LIMIT 1";
+
+        $result = $this->db->query($sql);
+        if (!$result) {
+            return null;
+        }
+
+        $row = $this->db->fetchAssoc($result);
+        $this->db->freeResult($result);
+
+        if (!$row) {
+            return null;
+        }
+        if (empty($row['is_active']) || !empty($row['is_deleted'])) {
+            return null;
+        }
+        if (!empty($row['expires_at']) && strtotime($row['expires_at']) < time()) {
+            return null;
+        }
+
+        return [
+            'token_id'    => (int)$row['token_id'],
+            'user_id'     => (int)$row['user_id'],
+            'device_name' => (string)$row['device_name'],
+            'device_id'   => (string)$row['device_id'],
+            'expires_at'  => $row['expires_at'],
+            'user'        => [
+                'id'       => (int)$row['id'],
+                'nickname' => (string)$row['nickname'],
+                'slug'     => (string)$row['slug'],
+                'email'    => (string)$row['email'],
+                'avatar'   => $row['avatar'],
+                'karma'    => (float)$row['karma'],
+                'rating'   => (float)$row['rating'],
+                'is_admin' => (int)$row['is_admin'],
+                'groups'   => cmsModel::yamlToArray($row['groups']),
+                'date_reg' => $row['date_reg'],
+            ],
+        ];
+    }
+
+    public function touchApiToken($token_id) {
+        $token_id = (int)$token_id;
+        if (!$token_id) { return false; }
+        return (bool)$this->db->query("UPDATE `{#}galleryplus_api_tokens` SET `last_used_at` = NOW() WHERE `id` = {$token_id}");
+    }
+
+    public function revokeApiToken($token) {
+
+        $this->ensureApiTables();
+
+        $token = trim((string)$token);
+        if ($token === '' || !preg_match('/^[a-f0-9]{64}$/i', $token)) {
+            return false;
+        }
+
+        $hash = $this->db->escape(hash('sha256', $token));
+
+        return (bool)$this->db->query("UPDATE `{#}galleryplus_api_tokens` SET `is_active` = 0 WHERE `token_hash` = '{$hash}'");
+    }
+
+    public function revokeAllUserApiTokens($user_id) {
+        $user_id = (int)$user_id;
+        if (!$user_id) { return false; }
+        return (bool)$this->db->query("UPDATE `{#}galleryplus_api_tokens` SET `is_active` = 0 WHERE `user_id` = {$user_id}");
+    }
+
+    public function getApiUserPhotosCount($user_id) {
+        $user_id = (int)$user_id;
+        if (!$user_id) { return 0; }
+        return (int)$this->db->getRowsCount('galleryplus_photos', "user_id = {$user_id} AND is_approved = 1");
+    }
+
     // ─── Audit log ─────────────────────────────────────────
 
     public function isLoggingEnabled() {
@@ -1833,6 +2078,7 @@ class modelGalleryplus extends cmsModel {
 
     protected $updates_table_is_ready = false;
     protected $share_tables_is_ready = false;
+    protected $api_tables_is_ready = false;
 
     // Автосоздание таблицы состояния проверки обновлений.
     // Нужно, чтобы проверка работала и на сайтах, где файлы обновлены вручную (без запуска установщика).

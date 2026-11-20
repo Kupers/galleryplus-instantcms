@@ -43,7 +43,7 @@
         </tbody>
     </table>
 
-    <?php echo html_pagebar($page, $perpage, $total, href_to('admin', 'controllers', ['edit', 'galleryplus', 'categories', '%s'])); ?>
+    <?php echo html_pagebar($page, $perpage, $total, href_to('admin', 'controllers', ['edit', 'galleryplus', 'categories'])); ?>
 
 <?php } else { ?>
     <p><?php echo LANG_LIST_EMPTY; ?></p>

@@ -461,7 +461,8 @@ class actionGalleryplusUpload extends cmsAction {
                 $sizes[$name] = ['width' => $s[0], 'height' => $s[1]];
             }
 
-            $auto_approve = !empty($this->options['auto_approve'] ?? 1) || $this->userCanBypassModeration();
+            $auto_opt = array_key_exists('auto_approve', $this->options) ? $this->options['auto_approve'] : true;
+            $auto_approve = !empty($auto_opt) || $this->userCanBypassModeration();
 
             $xmp_description = $this->extractXmpDescription($result['path'] ?? '');
 
@@ -548,6 +549,9 @@ class actionGalleryplusUpload extends cmsAction {
             $result['id']      = $photo_id;
             $result['thumb']   = $this->cms_config->upload_host . '/' . $thumb_path;
             $result['pending'] = !$auto_approve;
+            $result['debug_auto'] = $auto_approve ? 1 : 0;
+            $result['debug_bypass'] = $debug_bypass ? 1 : 0;
+            $result['debug_auto_opt'] = $debug_auto_opt;
 
             return $this->cms_template->renderJSON($result);
 

@@ -62,7 +62,7 @@
         </tbody>
     </table>
 
-    <?php echo html_pagebar($page, $perpage, $total, href_to('admin', 'controllers', ['edit', 'galleryplus', 'logs', '%s'])); ?>
+    <?php echo html_pagebar($page, $perpage, $total, href_to('admin', 'controllers', ['edit', 'galleryplus', 'logs'])); ?>
 
 <?php } else { ?>
     <p><?php echo LANG_GALLERYPLUS_LOG_EMPTY; ?></p>

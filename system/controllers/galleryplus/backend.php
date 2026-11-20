@@ -89,7 +89,8 @@ class backendGalleryplus extends cmsBackend {
     }
 
     public function actionCategories($page = 1) {
-
+        $page = $this->request->get('page', 1, 'int');
+        if ($page < 1) { $page = 1; }
         $perpage = 20;
         $total = $this->model->getCategoriesCount();
         $categories = $this->model->getCategories($page, $perpage);
@@ -234,7 +235,8 @@ class backendGalleryplus extends cmsBackend {
     }
 
     public function actionPending($page = 1) {
-
+        $page = $this->request->get('page', 1, 'int');
+        if ($page < 1) { $page = 1; }
         $perpage = 20;
 
         $total  = $this->model->getPendingCount();
@@ -288,7 +290,8 @@ class backendGalleryplus extends cmsBackend {
     }
 
     public function actionLogs($page = 1) {
-
+        $page = $this->request->get('page', 1, 'int');
+        if ($page < 1) { $page = 1; }
         $perpage = 20;
 
         $total = $this->model->getLogsCount();

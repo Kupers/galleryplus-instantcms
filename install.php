@@ -231,12 +231,7 @@ map_center_lng: 30.315721\n";
         }
     } catch (\Throwable $e) {}
 
-    // Remove obsolete auto_approve option
-    try {
-        @$db->query("UPDATE `{#}controllers` SET `options` = REPLACE(`options`, 'auto_approve: 1\n', '') WHERE `name` = 'galleryplus'");
-        @$db->query("UPDATE `{#}controllers` SET `options` = REPLACE(`options`, 'auto_approve: 0\n', '') WHERE `name` = 'galleryplus'");
-        @$db->query("UPDATE `{#}controllers` SET `options` = REPLACE(`options`, 'auto_approve: null\n', '') WHERE `name` = 'galleryplus'");
-    } catch (\Throwable $e) {}
+    // keep auto_approve option (do not remove)
 
     // Таблицы платного доступа к альбомам и оригиналам
     try {
@@ -302,6 +297,27 @@ map_center_lng: 30.315721\n";
         if (!$col || !$db->fetchAssoc($col)) {
             @$db->query("ALTER TABLE `{#}galleryplus_share_links` ADD COLUMN `hide_preview` tinyint(1) NOT NULL DEFAULT '0' AFTER `single_use`");
         }
+    } catch (\Throwable $e) {}
+
+    // Токены мобильного API
+    try {
+        @$db->query("CREATE TABLE IF NOT EXISTS `{#}galleryplus_api_tokens` (
+            `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+            `user_id` int(11) unsigned NOT NULL,
+            `token_hash` varchar(64) NOT NULL,
+            `token_hint` varchar(8) NOT NULL DEFAULT '',
+            `device_name` varchar(100) NOT NULL DEFAULT '',
+            `device_id` varchar(64) NOT NULL DEFAULT '',
+            `ip` varchar(45) DEFAULT NULL,
+            `user_agent` varchar(255) DEFAULT NULL,
+            `is_active` tinyint(1) NOT NULL DEFAULT '1',
+            `last_used_at` datetime DEFAULT NULL,
+            `expires_at` datetime DEFAULT NULL,
+            `date_pub` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `token_hash` (`token_hash`),
+            KEY `user_id` (`user_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
     } catch (\Throwable $e) {}
 
     // Регистрация billing-действий (платная загрузка, просмотр альбома, оригинал)

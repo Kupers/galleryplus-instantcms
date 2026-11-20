@@ -1,0 +1,1468 @@
+20.11.2026 — Релиз 1.5.1 (update)
+- Исправление логики премодерации: в upload.php корректный учёт опции auto_approve; удалено автоудаление auto_approve из install.php.
+- Исправление блюра 18+ для админов/контент-модераторов в листингах (model.php applyAdultFilter).
+- Исправление пагинации в админке (backend + шаблоны logs/categories/pending) — переход на ?page=.
+- Опция «Автопубликация загруженных фото» остаётся в табе «Загрузка» настроек (form_options.php из 1.5.0).
+- Сборка: galleryplus_update_1.5.1.zip (описание: «Исправление модерации, исправление блюра для администраторов и модераторов, исправление пагинации в админке»).
+
+20.11.2026 — Настройки (dev, после 1.5.0)
+- package/system/controllers/galleryplus/backend/forms/form_options.php: возвращено к виду из 1.5.0 (чекбокс «Автопубликация загруженных фото» только в табе «Загрузка»). Деплой на test: tf/deploy_form_options.ps1 -Site test -BumpConfig.
+
+20.11.2026 — Настройки премодерации (dev, после 1.5.0)
+- package/system/controllers/galleryplus/backend/forms/form_options.php: в табе "Просмотр" (VIEW, #tab-2) добавлен чекбокс "Автопубликация загруженных фото" (auto_approve). Деплой на test: tf/deploy_form_options.ps1 -Site test -BumpConfig.
+
+20.11.2026 — Настройки премодерации (dev, после 1.5.0)
+- package/system/controllers/galleryplus/backend/forms/form_options.php: в табе "Просмотр" (VIEW, #tab-2) добавлен чекбокс "Автопубликация загруженных фото" (auto_approve). Деплой на test: tf/deploy_form_options.ps1 -Site test -BumpConfig.
+
+20.11.2026 — Пагинация в админке (dev, после 1.5.0)
+- package/system/controllers/galleryplus/backend.php: actionLogs/actionCategories/actionPending теперь берут page из query (?page=), вместо сегмента пути.
+- package/templates/default/controllers/galleryplus/backend/logs.tpl.php, categories.tpl.php, pending.tpl.php: html_pagebar без %s в href_to (убрана генерация /.../%s?page=2), ссылки формируются через ?page=.
+- Деплой на test: tf/deploy_pagination_fix.ps1 (test), production_time обновлён.
+
+20.11.2026 — блюр 18+ для админов и модераторов (dev, после 1.5.0)
+- package/system/controllers/galleryplus/model.php: в applyAdultFilter для фото из adult-альбомов больше не ставится is_adult (blur) для текущего администратора и контент-модератора Gallery+ (кроме владельца/доступа по share).
+- Деплой на test: tf/gp_deploy_api.ps1 -Site test -BumpConfig (model.php обновлён, production_time поднят).
+
+﻿Gallery+ — журнал исправлений (v1.0.0, 11.08.2026)
+=================================================
+
+Исправление 1: Вечный спиннер на странице альбома
+-------------------------------------------------
+Файл: templates/default/controllers/galleryplus/album.tpl.php
+- div#galleryplus-loading больше не рендерится с классом active (opacity: 0 по умолчанию в CSS).
+- В inline-скрипт добавлено управление индикатором: var el = document.getElementById('galleryplus-loading');
+  el.classList.add('active') при загрузке, el.classList.remove('active') и el.style.display = 'none' при !hasNext.
+- XHR для подгрузки использует baseUrl из атрибута data-url и параметр ?page=N.
+- Проверено на https://demo.ru/galleryplus/album/kuper.html: запрос ?page=2 возвращает
+  JSON {"html":"...","page":3,"has_next":false}.
+
+Исправление 2: Окно выбора альбома на странице загрузки
+-------------------------------------------------------
+Файл: templates/default/controllers/galleryplus/upload.tpl.php
+- После сохранения созданного/изменённого альбома панель настроек (#galleryplus-album-settings)
+  теперь сворачивается (style.display = 'none').
+- Остаётся видимым имя альбома (#galleryplus-selected-album-info) и кнопка «Редактировать альбом»
+  (#galleryplus-album-edit-btn), которая снова раскрывает форму настроек.
+- После сохранения в #galleryplus-selected-album-info выводится название альбома
+  (формат «Альбом: <имя>») — добавлена установка innerHTML в обработчике сохранения.
+- Кнопка скрывается при выборе другого альбома из поиска, при сбросе выбора и при создании нового.
+
+Файл: templates/default/css/galleryplus.css
+- Добавлен стиль .galleryplus-album-edit-btn (margin-top: 4px).
+
+Исправление 3: Защищённые альбомы (пароль) — доступ гостей и разблокировка
+---------------------------------------------------------------------------
+Файл: system/controllers/galleryplus/model.php
+- Добавлен флаг $skip_visible_albums_filter: если true, метод filterVisibleAlbums()
+  пропускает фильтр видимости альбомов (не только public).
+- В getUserAlbums() количество фото считается без фильтра видимости, поэтому
+  на вкладке альбомов пользователя для защищённого альбома показывается реальное
+  число фото (раньше для гостя было 0).
+
+Файл: system/controllers/galleryplus/actions/album.php
+- Гостю (не зарегистрированному) страница запароленного альбома больше не показывает
+  форму ввода пароля, а делает редирект на страницу входа /auth/login.
+- После подтверждения доступа (владелец, разблокировка по сессии или доступ по списку
+  пользователей/друзей) для запросов фото и их количества отключается фильтр видимости,
+  поэтому после ввода верного пароля фото действительно отображаются (раньше грид был пуст).
+
+Файл: templates/default/controllers/galleryplus/profile_tab.tpl.php
+- Защищённые (не публичные) альбомы на вкладке «Альбомы» пользователя для не владельца
+  теперь показываются с заблюренной обложкой и значком замка (#galleryplus-album-lock-badge),
+  для 18+ сохраняется бейдж 18+.
+
+Файл: templates/default/css/galleryplus.css
+- Добавлены стили .galleryplus-album-card--protected (размытие обложки),
+  .galleryplus-album-lock-badge (значок замка), .galleryplus-album-lock-label.
+
+Исправление 4: Чекбоксы выбора альбомов на вкладке профиля
+------------------------------------------------------------
+Файл: templates/default/controllers/galleryplus/profile_tab.tpl.php
+- Чекбокс выбора альбома на вкладке «Альбомы» пользователя теперь показывается
+  только владельцу профиля ($is_owner). Гостям и другим пользователям он не выводится.
+- Проверено: гость видит 0 чекбоксов, владелец — по одному на альбом.
+
+Проверка на demo.ru (альбом parol, 2 фото):
+- Гость: /galleryplus/album/parol.html → 303 редирект на /auth/login.
+- Вкладка /users/1/albums: карточка с классом galleryplus-album-card--protected,
+  заблюренной обложкой, значком замка и количеством «2 фото».
+- Авторизованный пользователь: форма ввода пароля, после ввода верного пароля
+  страница открывается и отображаются оба фото (URL вида /galleryplus/serve/N/small).
+
+Исправление 5: Возвращена опция «Автопубликация загруженных фото» (auto_approve)
+-------------------------------------------------------------------------------
+Файл: system/controllers/galleryplus/backend/forms/form_options.php
+- В поле «Upload» добавлен чекбокс auto_approve (LANG_GALLERYPLUS_AUTO_APPROVE,
+  LANG_GALLERYPLUS_AUTO_APPROVE_HINT, default=1). Опция была в старой версии
+  (13galleryplus), но пропала в текущей — снова доступна в настройках контроллера:
+  /admin/controllers/edit/galleryplus/options.
+
+Файл: system/controllers/galleryplus/actions/upload.php
+- $auto_approve = !empty($this->options['auto_approve'] ?? 1) || $this->userCanBypassModeration();
+  Раньше авто-одобрение зависело только от прав (админ/модератор), т.е. обычные
+  пользователи всегда уходили на модерацию. Теперь:
+  * чекбокс включён (или опция не сохранена) — все фото публикуются сразу;
+  * чекбокс выключен — фото обычных пользователей уходят на модерацию
+    (админы и модераторы по-прежнему обходят её).
+
+Файлы: system/languages/en/controllers/galleryplus/galleryplus.php,
+       system/languages/ru/controllers/galleryplus/galleryplus.php
+- Добавлены LANG_GALLERYPLUS_AUTO_APPROVE и LANG_GALLERYPLUS_AUTO_APPROVE_HINT
+  (en/ru).
+
+Проверка на demo.ru:
+- Страница /admin/controllers/edit/galleryplus/options (админ prodep@list.ru):
+  чекбокс «Автопубликация загруженных фото» отображается, включён по умолчанию.
+
+Исправление 6: Стандартные хлебные крошки InstantCMS на страницах галереи
+-------------------------------------------------------------------------
+Причина: виджет «Глубиномер» (type=breadcrumbs, system/widgets/template/widget.php)
+рендерится только если контроллер вызвал $this->cms_template->addBreadcrumb()
+(isBreadcrumbs() !== false). Контроллеры /news, /users это делают, а galleryplus —
+нет, поэтому на страницах галереи виджет не выводился вообще.
+
+Файл: system/controllers/galleryplus/actions/index.php
+- Главная галереи: «Галерея» (активный пункт, без ссылки).
+- Страница категории: «Галерея» (ссылка) → «Категория» (активный).
+- Логика добавлена и в режим фото (run), и в режим альбомов (showAlbums).
+
+Файл: system/controllers/galleryplus/actions/album.php
+- «Галерея» (ссылка) → «Категория» (ссылка, если задана) → «Альбом» (активный).
+
+Файл: system/controllers/galleryplus/actions/view.php
+- «Галерея» (ссылка) → «Категория» (ссылка, если задана) → «Альбом» (ссылка) →
+  «Название фото» (активный).
+
+Файл: system/controllers/galleryplus/actions/upload.php (showUploadForm)
+- «Галерея» (ссылка) → «Загрузка» (активный).
+
+Файл: system/controllers/galleryplus/actions/album_edit.php
+- «Галерея» (ссылка) → «Альбом» (ссылка) → «Редактировать альбом» (активный).
+
+Проверка на demo.ru (стандартный виджет modern, класс
+breadcrumb mb-0 text-truncate flex-nowrap position-relative flex-fill):
+- /galleryplus: Главная → «Галерея» (active).
+- /galleryplus/album/kuper.html: Главная → «Галерея» → «Kuper» (active).
+- /galleryplus/aa724acaf2a877e-1.html: Главная → «Галерея» → «Kuper» → название фото (active).
+- /galleryplus/category/demo.html: Главная → «Галерея» → «Демо» (active).
+
+Примечание: проверки http://demo.ru на парковочную страницу ru-tld.ru связаны
+с системным прокси 127.0.0.1:10808 (ProxyEnable=1). Локальный сайт проверяется
+через curl.exe --noproxy "*" --resolve demo.ru:80:127.0.1.11.
+
+Исправление 7: Мобильная сетка — masonry 2 колонки без белых полос
+--------------------------------------------------------------------
+Причина: первая попытка (flex по 2 плитки в ряд) давала белые вертикальные
+полосы — строка растягивалась по самой высокой плитке, а соседняя более
+короткая не подтягивала следующую плитку вверх. CSS-вариант упаковать
+разновысокие плитки в колонки не может.
+
+Файл: templates/default/js/galleryplus.js (JS-masonry, функция galleryplusMasonry)
+- Добавлено определение мобильного устройства:
+  var isMobile = window.matchMedia('(max-width: 640px)').matches.
+- gap = isMobile ? 1 : 12 (на мобильном зазор 1px).
+- cols = isMobile ? 2 : Math.max(1, Math.floor((gridWidth + gap) / (260 + gap))).
+- На мобильном плитки раскладываются тем же masonry-алгоритмом (в самую
+  короткую колонку): следующая плитка встаёт сразу под более короткую из
+  двух, поэтому вертикальных белых полос между рядами больше нет.
+- Работает и для сетки фото (.galleryplus-item), и для сетки альбомов
+  (.galleryplus-album-card) — обе обрабатываются galleryplusMasonry.
+
+Файл: templates/default/css/galleryplus.css
+- Удалён промежуточный блок @media (max-width: 640px) с display:flex
+  (flex-подход заменён на JS-masonry).
+
+Проверка на demo.ru (headless Edge, viewport 390px):
+- /galleryplus?mode=paged — 24 фото, 2 колонки, gap=1px. 3-я плитка встаёт
+  в самую короткую колонку (топ 445.67 против 449.34 у 4-й), maxVerticalGap
+  в каждой колонке ~1px — белых полос нет.
+- /galleryplus?mode=infinite — та же картина: 24 фото, 2 колонки, gap=1px,
+  упаковка в короткую колонку, вертикальный зазор ~1px.
+- /galleryplus/album/kuper.html — та же картина: 2 колонки, упаковка в
+  короткую колонку, вертикальный зазор ~1px.
+- /galleryplus?mode=albums — 1 альбом, ширина плитки ровно половина сетки.
+- Десктоп 1280px: masonry 4 колонки, gap=12px, упаковка в короткую колонку
+  (без изменений по сравнению с прошлыми версиями).
+- production_time в system/config/config.php (1786429488 → 1786642401) —
+  чтобы браузеры не кэшировали старый CSS/JS.
+
+Исправление 8: Приватность «Выбранные пользователи» при создании альбома
+--------------------------------------------------------------------------
+Причина: выбор «Выбранные пользователи» (privacy=users) при создании/правке
+альбома не работал из-за двух ошибок:
+1. В album_edit.php, save.php и upload.php (ajaxSaveAlbum) вызывался несуществующий
+   метод cmsCore::getModel('users')->getUserByNickname($name) → PHP fatal error
+   (Call to undefined method model_users::getUserByNickname()) — сохранение падало.
+2. В upload.php (ajaxCreateAlbum) privacy_users сохранялся как строка ников
+   («san4o»), а не как список ID; проверка canAccessAlbum() сравнивает ID
+   пользователя с ID из privacy_users → доступ не открывался никому, кроме
+   владельца.
+
+Файл: system/controllers/galleryplus/actions/album_edit.php,
+       system/controllers/galleryplus/actions/save.php,
+       system/controllers/galleryplus/actions/upload.php
+- getUserByNickname($name) заменён на корректный поиск по нику:
+  cmsCore::getModel('users')->filterEqual('nickname', $name)->getUser().
+- В ajaxCreateAlbum() ники из privacy_users теперь резолвятся в ID и
+  сохраняются как «1,3» (пустой список → NULL), как и в остальных путях.
+
+Проверка на demo.ru (headless Edge; тестовые данные после — удалены):
+- Создание альбома через реальный AJAX-эндпоинт /galleryplus/upload
+  (action=ajax_create_album) с privacy=users и privacy_users=san4o:
+  ответ 200, в БД privacy='users', privacy_users='3'.
+- Только я (private): гость 404; посторонний 404; владелец 200.
+- Друзья (friends): гость 404; посторонний 404; взаимный друг 200; владелец 200.
+- Выбранные пользователи (users): гость 404; посторонний 404;
+  выбранный пользователь 200; владелец 200.
+- Не сломаны остальные режимы:
+  * По паролю (password): гость → редирект на /auth/login; неверный пароль —
+    остаётся форма (grid не показывается); верный пароль — grid открывается;
+  * 18+ (adult): гость → 303 на /auth/login; авторизованный — 200;
+  * Разрешить загрузку другим (allow_upload): при allow_upload=1 чужой
+    пользователь видит альбом в списке «куда загрузить» (only TestAllowUpload),
+    чужой private-альбом в списке не предлагается.
+- Для тестов в БД заданы временные пароли test12345 пользователям Kuper (id 1)
+  и san4o (id 3) и временная взаимная дружба 1↔3 — тестовые альбомы, дружба
+  и пользователь Stranger удалены; пароли остались изменёнными.
+
+Версия 1.0.1
+-----------
+- Все изменения 1–8 являются исправлениями (багфиксы и возврат утерянной
+  опции auto_approve), новых функций нет, ломающих изменений нет — поэтому
+  по семантическому версионированию это патч-релиз 1.0.1, а не 1.1.0.
+- Версия приложения поднята с 1.0.0 до 1.0.1 (manifest.ru.ini/manifest.en.ini:
+  major=1, minor=0, build=1, date=20260813).
+- Пересобран полный пакет: galleryplus.zip (166229 б, 59 записей).
+- Пересобран пакет обновления: galleryplus_update_1.0.1.zip (166220 б, 59
+  записей, с секцией [update] в манифестах).
+- Верификация обоих пакетов: package files 53/53, мета-файлы 4/4,
+  расхождений с demo.ru нет.
+- Ошибочно созданный ранее пакет galleryplus_update_1.1.0.zip удалён.
+- Старый пакет galleryplus_update_1.0.0.zip остался в каталоге (не удалялся).
+
+Статус
+------
+- PHP-линт изменённых шаблонов: ошибок нет.
+- Inline-JS страницы загрузки проверен через node --check: синтаксис ок.
+- Изменения синхронизированы на demo.ru (templates/default/..., actions/...).
+- Пакеты пересобраны: galleryplus.zip и galleryplus_update_1.0.1.zip.
+- Верификация пакетов: package files 53/53, расхождений нет.
+- На GitHub опубликовано: коммит a1b08ec (17 файлов), тег v1.0.1,
+  релиз https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.0.1
+  с ассетами galleryplus.zip и galleryplus_update_1.0.1.zip.
+
+Версия 1.0.2
+-----------
+Виджет карты:
+- Убрана авто-подгонка карты под маркеры: setView(центр, масштаб) при 1 фото и
+  fitBounds при нескольких больше не применяются. Карта всегда открывается с
+  «Масштабом по умолчанию» и заданным центром (map_center_lat/map_center_lng).
+- Добавлена опция виджета «Определять местоположение пользователя» (map_user_loc):
+  при включении центр карты ставится по геолокации посетителя, определённой по IP
+  на сервере (без браузерного запроса), через ip-api.com с fallback на ipwho.is;
+  результат кешируется на сутки (cache/galleryplus_map/). Если определить не удалось
+  (локальный/приватный IP, недоступен сервис) — используется заданный центр.
+- Файлы: widgets/map/widget.php, widgets/map/options.form.php, map.tpl.php,
+  языки ru/en (LANG_GALLERYPLUS_WIDGET_MAP_USER_LOC, LANG_GALLERYPLUS_WIDGET_MAP_USER_LOC_HINT).
+- Проверено на demo.ru: 2 фото с GPS (Геленджик 44.56/38.08 и Петрозаводск
+  61.78/34.35) — карта открывается с центром [59.938933, 30.315721] zoom 5,
+  fitBounds отсутствует; map_user_loc=1 на локальном IP корректно даёт fallback.
+- Тестовые данные после проверки удалены.
+- Вкладка «Альбомы» в профиле пользователя (users/<id>/albums) приведена к виду
+  /galleryplus?mode=albums: подключён galleryplus.js (masonry-раскладка карточек,
+  hooks/user_tab_show.php), в карточку добавлен galleryplus-album-user (ник автора,
+  profile_tab.tpl.php). Проверено в headless Edge — раскладка идентична странице
+  галереи.
+- Подпись на закрытых карточках (galleryplus-album-lock-label) теперь соответствует
+  типу закрытости альбома: password → «По паролю», friends → «Друзья»,
+  users → «Выбранные пользователи», private → «Только я» (adult → 18+).
+  Проверено на demo.ru для всех типов (временный UPDATE privacy с восстановлением).
+- Коды для вставки на странице фото (вкладка «Код для вставки», view.tpl.php)
+  теперь используют абсолютные URL: адрес сайта (cmsConfig::get('host'))
+  добавляется к относительным путям страницы и файлов (и в «Прямые ссылки»).
+  Проверено на demo.ru: коды содержат https://demo.ru/galleryplus/... и
+  https://demo.ru/upload/...
+- На странице альбома в блоке galleryplus-album-meta теперь выводится статус
+  приватности: «🔒 закрыт паролем», «🔒 для друзей», «🔒 для выбранных
+  пользователей», «🔒 только я», «18+» (для публичных не выводится) — чтобы
+  владелец сразу видел, чем закрыт альбом (album.tpl.php + новые языковые
+  константы LANG_GALLERYPLUS_ALBUM_STATUS_*). Проверено на demo.ru для всех
+  типов (владелец, временный UPDATE privacy с восстановлением).
+- Заголовок страницы /galleryplus?mode=albums (galleryplus-title и <title>)
+  теперь «Альбомы» (LANG_GALLERYPLUS_ALBUMS) вместо «Галерея» (index.tpl.php).
+- Версия приложения поднята до 1.0.2 (major=1, minor=0, build=2, date=20260813).
+- Пересобран полный пакет: galleryplus.zip (167998 б, 59 записей).
+- Пересобран пакет обновления: galleryplus_update_1.0.2.zip (168109 б, 59
+  записей, с секцией [update]; в [description] — все изменения версии:
+  виджет карты, вкладка «Альбомы» в профиле, статус доступа на карточках и
+  странице альбома, абсолютные адреса в кодах для вставки).
+- Верификация обоих пакетов: package files 53/53, мета-файлы 4/4,
+  расхождений с demo.ru нет.
+- На GitHub опубликовано: коммит babe9c7 (12 файлов), тег v1.0.2,
+  релиз https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.0.2
+  с ассетами galleryplus.zip (167998 б) и galleryplus_update_1.0.2.zip (168109 б).
+- В верификацию включено изменение вкладки профиля (masonry + автор в карточке) —
+  вошло в 1.0.2.
+- Верификация обоих пакетов: package files 53/53, мета-файлы 4/4,
+  расхождений с demo.ru нет.
+
+Версия 1.0.3 (14.08.2026) — производительность виджета карты
+-------------------------------------------------------------
+Виджет карты (system/controllers/galleryplus/widgets/map/widget.php):
+- Раньше результат «не удалось определить» НЕ кешировался: при включённой опции
+  «Определять местоположение пользователя» виджет делал 1–2 внешних HTTP-запроса
+  (ip-api.com + fallback ipwho.is) при КАЖДОМ рендере для локальных/приватных IP
+  (127.x, 10.x, 192.168.x и т.п.) — виджет выполнялся ~0.93 сек.
+- Теперь: результат кешируется на сутки в cache/galleryplus_map/<md5(ip)>.json в
+  любом случае — и координаты, и fail ({"fail":1}); повторные рендеры читают кеш.
+- Приватные/локальные/служебные IP (FILTER_FLAG_NO_PRIV_RANGE|NO_RES_RANGE)
+  определяются сразу без обращения к API (isPublicIp), и fail тоже пишется в кеш.
+- Проверено на demo.ru: первый рендер с локального IP — мгновенно (без внешних
+  запросов), кеш создан; повторный рендер ~0.07 сек (было ~0.93).
+- Пакеты: galleryplus.zip (168242 б, 59 записей),
+  galleryplus_update_1.0.3.zip (167674 б, 59 записей, [update], в [description]
+  — изменение производительности). Верификация: package 53/53, meta 4/4,
+  extra 0, расхождений с demo.ru нет; версии-манифесты 1.0.3.
+- GitHub: коммит f1ad770 (3 файла: 2 манифеста + widget.php), тег v1.0.3,
+  релиз https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.0.3
+  с ассетами galleryplus.zip и galleryplus_update_1.0.3.zip.
+
+В работе (следующая версия)
+---------------------------
+Альбомы (templates/default/controllers/galleryplus/album_edit.tpl.php), после 1.0.3:
+- Deprecated: htmlspecialchars(): Passing null to parameter #1 на строке 23 при
+  редактировании альбома с пустым названием (title = NULL в БД) на PHP 8.1+.
+- Исправлено: htmlspecialchars($album['title'] ?? ''). Синхронизировано на demo.ru.
+  Ошибка была замечена на боевом demo.cms-php.ru — там файл нужно обновить.
+
+Сетка вкладки альбомов профиля (templates/default/js/galleryplus.js), после 1.0.3:
+- Пустые альбомы (без изображений) ломали masonry-раскладку: img = null и
+  img.getAttribute() бросал TypeError, цикл раскладки прерывался, карточки
+  наезжали друг на друга (замечено на demo.cms-php.ru/users/70/albums).
+- Исправлено: null-safe чтение атрибутов img; для карточек без img высота берётся
+  из реального offsetHeight (или 140px) вместо пропорции по картинке.
+- Проверено на demo.ru (временный пустой альбом у Kuper): все карточки получили
+  position-absolute, наложений 0, пустая карточка 142px; альбом удалён после
+  проверки. Синхронизировано на demo.ru; на боевом demo.cms-php.ru нужно обновить.
+
+Мобильная masonry-сетка альбомов (templates/default/js/galleryplus.js), после 1.0.3:
+- На /galleryplus?mode=albums мелкие карточки наезжали друг на друга, если рядом
+  стояла большая (портретная) обложка: высота карточки не бывает меньше
+  min-height обложки (140px) + бордеров, а masonry считал её только по пропорции
+  картинки и ставил следующую карточку по заниженной высоте.
+- Исправлено: для альбомных карточек высота = max(высота по картинке, min-height
+  обложки из getComputedStyle) + бордеры карточки; высоте <img> задаётся исходная
+  (не модифицированная) высота, чтобы обложка корректно растягивалась под неё.
+- Проверено на demo.ru (CDP, 390px и 1280px, DOM-тест: 2 маленьких + портретная +
+  2 мелких): наложений 0 в обоих разрешениях; фото-сетка (mode=infinite, 27 фото)
+  без изменений и без наложений. Синхронизировано на demo.ru.
+
+Инцидент на боевом demo.cms-php.ru (юзер akokna, id=70), 15.08.2026
+-------------------------------------------------------------------
+- У пользователя было 3 альбома: id=5 (slug akokna, без названия, пуст),
+  id=7 (slug pervyi, без названия, пуст), id=8 (slug akokna, 1 фото).
+- Ник юзера — akokna, поэтому дефолтные альбомы получали slug akokna; юзер
+  очищал названия альбомов и удалял фото (в galleryplus_logs: delete 53,54,57,
+  edit album 5/7 с пустым title).
+- Страница /galleryplus/album/akokna.html открывала ПЕРВЫЙ альбом по slug
+  (getAlbumBySlug без ORDER BY → id=5, пустой) — «не видно ни одной фото»;
+  реальное фото лежало в id=8. Причина — неуникальный slug (KEY, не UNIQUE)
+  и отсутствие проверки при создании альбома.
+- photos_count у альбомов 5 и 7 остался (2 и 1) после удаления фото: deletePhotos
+  не пересчитывает счётчик.
+- Согласовано с владельцем сайта: пустые альбомы 5 и 7 удалены (DELETE ... WHERE
+  id IN (5,7) AND user_id=70; перед удалением проверено 0 фото в них). Остался
+  альбом id=8. Проверено: /galleryplus/album/akokna.html — 1 фото (galleryplus-item),
+  h1 «akokna»; /users/70/albums — 1 карточка альбома.
+- На боевой обновлены наши фиксы: templates/default/js/galleryplus.js (masonry:
+  пустые альбомы + min-height обложки) и album_edit.tpl.php (title ?? '').
+- Временные диагностические скрипты (prod_inspect*.php, prod_fix.php) с боевого
+  удалены.
+
+Новые фиксы в package (для следующей версии), после инцидента на demo.cms-php.ru:
+- Уникальность slug альбома (model.php: getUniqueAlbumSlug): при создании альбома
+  slug проверяется в пределах пользователя, при занятости добавляется суффикс
+  -2, -3... Применено в upload.php (ajaxCreateAlbum, getDefaultAlbumId) и save.php
+  (новый альбом) — дубликаты slug больше не возникают.
+- photos_count актуален после удаления фото: getPhotosImagesByIds() теперь
+  возвращает album_id; deletePhotos() пересчитывает счётчики затронутых альбомов
+  (model.php: recalcAlbumPhotosCount).
+- Пустое название альбома в форме редактирования больше не сохраняется:
+  album_edit.php при пустом title сохраняет прежнее название (было: NULL/пустая
+  строка в БД → дубликаты дефолтных альбомов и пустые карточки).
+- Проверено: php -l без ошибок; тест getUniqueAlbumSlug на demo.ru — kuper(1)→kuper-2,
+  kup→kup, kuper(2)→kuper, ''→album; recalcAlbumPhotosCount(1) → photos_count=26;
+  demo.ru /galleryplus?mode=albums (2 карточки) и /galleryplus/album/kuper.html
+  (24 фото) работают. Синхронизировано на demo.ru.
+
+Версия 1.0.4 (15.08.2026)
+--------------------------
+- Все изменения раздела «В работе» и «Новые фиксы в package» являются
+  исправлениями (багфиксы), новых функций нет — патч-релиз 1.0.4.
+- Версия приложения поднята до 1.0.4 (manifest.ru.ini/manifest.en.ini:
+  major=1, minor=0, build=4, date=20260815).
+- Пересобран полный пакет: galleryplus.zip (168767 б, 59 записей).
+- Пересобран пакет обновления: galleryplus_update_1.0.4.zip (168211 б, 59
+  записей, с секцией [update]; в [description] — все изменения версии).
+- Верификация обоих пакетов: update — package 53/53, meta 4/4, extra 0;
+  install — [install], update — [update], версии-манифесты 1.0.4/20260815;
+  gp_zipcheck: VALIDATION OK (59 записей, total 533840).
+- GitHub: коммит 05e66e3 (8 файлов: 2 манифеста + model.php + 3 action +
+  album_edit.tpl.php + galleryplus.js), тег v1.0.4, релиз
+  https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.0.4
+  с ассетами galleryplus.zip (168767 б) и galleryplus_update_1.0.4.zip (168211 б).
+- На боевой demo.cms-php.ru залиты обновлённые system-файлы (model.php,
+  actions/save.php, actions/upload.php, actions/album_edit.php; размеры
+  подтверждены по FTP); шаблоны (galleryplus.js, album_edit.tpl.php) были
+  залиты ранее. Проверено: /galleryplus/album/akokna.html — 1 фото, h1 «akokna»,
+  /users/70/albums — 1 карточка, Fatal error нет.
+
+Версия 1.2.3 (29.09.2026) — деплой на demo.cms-php.ru
+-----------------------------------------------------
+- Прод был на промежуточном состоянии (galleryplus.js/css не совпадали ни с
+  одним тегом), поэтому залит ПОЛНЫЙ пакет 1.2.3 через FTP (docroot
+  /home/demo_ru/public_html, demo_ru): 61 файл — system/controllers/galleryplus
+  (backend, frontend, model, routes, 16 actions, form_options, hooks, 5 виджетов),
+  languages ru/en, все шаблоны контроллера включая 4 лайтбокса (index, album,
+  favorites, favorites_tab), css/js. php -l локально: 0 ошибок.
+- Миграция БД не требовалась: новые опции (truncate_lightbox_desc,
+  lightbox_desc_limit, вкладка «Вид») имеют isset-фолбэки в коде; пресет
+  galleryplus_big «Авто × 960» и попап карты — из 1.2.2.
+- Проверено: galleryplus.js (32093 б) и galleryplus.css (60859 б) на проде
+  байт в байт совпадают с package/; /galleryplus/ отдаёт новый вьювер
+  (galleryplus-viewer-title-icon, `<svg class="icms-svg-icon">`, heart).
+- Удалены временные скрипты из корня (правило деплоя): _aim_ctrl.php,
+  aimod_check_form.php, aimod_options_test2.php, cleanup_demo.php,
+  clear_cache.php, fix_template.php, ftp_test.txt, ftp_test2.txt.
+
+Уточнение чувствительности лайтбокса (29.09.2026) — залито на demo.cms-php.ru
+--------------------------------------------------------------------------
+- Жалоба: фото 375b459540890b1-92 светлое, но описание белое; e9e4cj7ei-auehv-93
+  светлое и описание чёрное. Причина: яркость считалась по всему кадру
+  (нижние 25% × вес 2) — фото 92 в целом тёмное (132.5), класса `--light` нет,
+  белый текст на светлой нижней полосе (163); фото 93 (188.9) — `--light`.
+- Правка galleryplus.js `getLightboxBrightness()`: база = «зона текста» — мерится
+  ТОЛЬКО нижние 40% кадра (rows >= floor(ch*0.6), равный вес), верх не влияет.
+  Порог 150 не менялся. Проверено: 92 → 157.3 (LIGHT), 93 → 198.6 (LIGHT).
+- Залито на прод (FTP), galleryplus.js на проде байт в байт = package (32066 б);
+  headless (Edge): обе фото дают `--light`, pageerrors 0.
+- Синхронизировано: package/, galleryplus_update_1.2.3/, копия на demo.ru.
+  Update-zip пересобран (179842 б, бэкап .pre-textzone), ассет релиза v1.2.3
+  перезалит (--clobber, SHA-256 совпадает).
+
+Версия 1.2.4 (02.10.2026) — системный поиск по фото галереи
+-------------------------------------------------------------
+- Задача: системный поиск ICMS не находил фото галереи. /search на demo.ru
+  по «картины»/«cinematic» давал 0 результатов.
+- Реализовано по паттерну штатного photos:
+  * system/controllers/galleryplus/hooks/fulltext_search.php — источник
+    `galleryplus` (таблица galleryplus_photos), match по title+content
+    (FULLTEXT-индекс есть в install.sql и на demo: SHOW INDEX подтвердил).
+    Фильтры: is_approved=1, is_private=0, альбом gp_a.is_pub=1,
+    gp_a.privacy='public', gp_a.is_paid=0 (join galleryplus_albums gp_a) —
+    закрытые/платные/на модерации не светятся в выдаче.
+    item_callback: yamlToArray(image/sizes), url_thumb=galleryplus_thumb
+    (fallback normal/original, без миниатюры — false), url=slug.'.html'.
+  * templates/default/controllers/search/index_galleryplus.tpl.php —
+    сетка-плитки (класс galleryplus-search-results) + вкладки + pagebar.
+  * templates/default/css/galleryplus.css — блок .galleryplus-search-results
+    (flex-сетка 3/2 колонки, aspect 4/3, opacity:1).
+- ВАЖНО для старых установок (мы — иной случай, мы руками): события
+  зарегистрированы в cms_events только для фреш-установки (installer.php
+  updateEvents сканирует hooks). На уже установленном сайте появится при
+  обновлении через админку; вручную: INSERT INTO cms_events
+  (listener,event,ordering,is_enabled) VALUES ('galleryplus',
+  'fulltext_search',80,1). Плюс в настройках Поиска включить источник
+  «Галерея» (типы поиска), иначе source отсекается (options.types).
+- На demo.ru: событие добавлено (id 426), в options search types добавлен
+  galleryplus, кэш файловый /cache/ очищен. Проверено: /search?q=картины —
+  вкладка «Галерея» (счётчик 1), сетка с миниатюрой flexy-image-12-121.webp
+  thumb и ссылкой /galleryplus/flexy-image-12-121.html; /search/galleryplus
+  ?q=cinematic — 15 фото (perpage), описания ищутся; galleryplus.css
+  подключён из templates/default (fallback для modern).
+- Версия поднята до 1.2.4 (корневые manifest.ru/en.ini build=4 date=20261002
+  + добавлена строка про поиск в описание; создан galleryplus_update_1.2.4
+  из релизного 1.2.3-zip, в [description] changelog «с 1.2.3» — поиск).
+  galleryplus_update_1.2.3 возвращён к релизному состоянию (css откачен
+  к 60859 б, поисковые файлы удалены).
+- Zips: galleryplus.zip (207468 б, 81 запись, [install]), 
+  galleryplus_update_1.2.4.zip (181466 б, 53 записи, [update]); внутри
+  build=4, поисковые файлы на месте, без BOM.
+- Хоп из юзера: на странице фото не выводился заголовок (есть в БД и в
+  <title>, но вёрстки не было). Добавлен в view.tpl.php блок
+  .galleryplus-view-title: h1 с $photo['title'] в сайдбаре выше
+  galleryplus-view-nav--sidebar. CSS: .galleryplus-view-title (+h1) —
+  размер 21px, жирный, word-break, БЕЗ захардкоженного цвета (наследует
+  цвет системных заголовков, как у названий статей). Проверено на
+  demo.ru (фото 333): h1 в сайдбаре над кнопкой «Предыдущее».
+- Второй хоп: «...» в конце заголовка. Причина — upload.php: при
+  auto_approve авто-тайтл из имени файла резался до 15 символов + '...'
+  ($auto_title = mb_substr($clean_name,0,15).'...'), полное имя файла
+  после переименования нигде не хранится. Исправлено: $auto_title =
+  полное имя без обрезки (кап 120 ≤ varchar(128)); slug теперь
+  укладывается в varchar(100) (generateSlug режет до 100-длина суффикса
+  '-id'). Для СТАРЫХ фото полное имя не восстановить (его нет в БД).
+  В changelog 1.2.4 (ru/en) и корневые манифесты дополнены.
+- Пакеты синхронизированы: package/ + update_1.2.4. Деплой на
+  demo.cms-php.ru и релиз GitHub — по отдельной команде.
+
+Версия 1.2.5 (05.10.2026) — главная страница сайта = галерея, кнопка «Копировать описание», чёрная галочка выбора фото + фикс ошибки редактирования
+-------------------------------------------------------------------------------------------------------------
+- Чекбокс выбора фото: галочка (.galleryplus-checkbox::after, border: solid #fff)
+  теперь чёрная — border: solid #000, контраст на красной отметке выбора.
+- Фикс фатальной ошибки редактирования: actions/edit.php при переносе фото
+  в другой альбом вызывал несуществующий updateAlbumPhotosCount() (Call to
+  undefined method modelGalleryplus::updateAlbumPhotosCount) — заменено на
+  существующий recalcAlbumPhotosCount() (как в save.php), перенос работает
+  и обновляет счётчик фото в альбомах.
+- Функция «Копировать описание»: во вкладке «О фото» на странице фото под
+  описанием появляется кнопка «Копировать описание» — копирует текст
+  описания в буфер обмена (clipboard API, fallback execCommand), на 1.6 с
+  показывает «Описание скопировано». Новая опция «Показывать кнопку
+  Копировать описание» на вкладке «Вид» (по умолчанию ВЫКЛ). Изменены:
+  form_options.php, actions/view.php (передача show_copy_desc), view.tpl.php
+  (кнопка + JS), galleryplus.css (.galleryplus-desc-copy), языки ru/en
+  (SHOW_COPY_DESC(_HINT), COPY_DESC, COPY_DESC_COPIED).
+- Версия поднята до 1.2.5: корневые manifest.ru/en.ini build=5 date=20261004
+  + строки про 1.2.5 в описание (чекбокс, фикс edit, копировать описание);
+  создан galleryplus_update_1.2.5 (из release-1.2.4 + css/edit.php +
+  form_options/view.php/view.tpl/языки), в [description] changelog «с 1.2.4».
+- Zips: galleryplus.zip (215156 б, [install], 105 записей),
+  galleryplus_update_1.2.5.zip (187501 б, [update], 67 записей); внутри
+  build=5, checkbox #000, edit.php recalcAlbumPhotosCount, form_options+
+  show_copy_desc (default 0), view.tpl+кнопка, без BOM.
+  Бэкап прежнего galleryplus.zip → galleryplus.zip.pre-1.2.5.
+- На demo: залиты galleryplus.css (checkbox #000 + .galleryplus-desc-copy),
+  view.tpl.php, actions/view.php, form_options.php, языки ru/en. Проверено
+  через временную пробу (PDO в обход DB+кэша): при show_copy_desc=0 кнопки
+  нет, при =1 кнопка «Копировать описание» появляется на страницах фото
+  с описанием (33-bogatyrya, 8i87i, na-trone, pod-dozhdem) под текстом
+  описания, data-copied содержит «Описание скопировано»; кэш каталога
+  cache/ очищался; опция в БД возвращена к 0 (по умолчанию).
+- Главная страница сайта = галерея (frontpage по штатному механизму ICMS).
+  Добавлены два хука: hooks/frontpage_types.php регистрирует пункт
+  «Gallery+» (galleryplus:index) в списке «Содержимое главной страницы»
+  (Настройки), hooks/frontpage.php по этому значению запускает actions/index.php.
+  Языки ru/en: LANG_GALLERYPLUS_FRONTPAGE. Стандартная связка ICMS:
+  frontpage/frontend.php actionIndex() → cms_config->frontpage ('controller:action')
+  → runHook('frontpage', [$action]) у контроллера; варианты значений
+  берутся из cms_events (событие frontpage_types).
+- Регистрация событий в install.php: хуки (frontpage, frontpage_types,
+  comments_targets, fulltext_search, tags_search, tags_search_subjects,
+  user_tab_info, user_tab_show) регистрируются в {#}events при установке
+  и обновлении (идемпотентно, ordering = MAX+1); в uninstall.php добавлена
+  очистка — DELETE FROM {#}events WHERE listener='galleryplus'. Раньше при
+  ручной заливке файлов события нужно было добавлять в cms_events вручную.
+- Версия: manifest.ru/en.ini build=6 date=20261005, в описание добавлены
+  пункты про главную страницу и регистрацию событий.
+- Zips пересобраны: galleryplus.zip (216665 б, [install], 107 записей),
+  galleryplus_update_1.2.5.zip (190711 б, [update], 69 записей); в обоих
+  frontpage.php + frontpage_types.php, install/uninstall с событиями,
+  build=6, языки с LANG_GALLERYPLUS_FRONTPAGE.
+- На demo (test.cms-php.ru): залиты hooks/frontpage.php,
+  hooks/frontpage_types.php, языки ru/en; в cms_events добавлены строки
+  frontpage (ordering 284), frontpage_types (285) и tags_search (286) —
+  ранее теги-поиск галереи был зарегистрирован лишь частично
+  (tags_search_subjects без tags_search). В system/config/config.php
+  'frontpage' => 'none' → 'galleryplus:index' (бэкап исходного конфига
+  сохранён), кэш cache/ очищен рекурсивно (11 файлов).
+  Проверено: главная отдаёт 200, title «Галерея», h1 «Галерея»,
+  194 блока galleryplus-item, ссылки на фото и альбомы, панель
+  вкладок/переключатель режимов (Новые/Популярные/Обсуждаемые/Лайкнутые,
+  лента/альбомы) работает; в HTML нет Fatal error/Warning/Notice;
+  слушатели frontpage и frontpage_types = auth, content, galleryplus,
+  т.е. пункт «Gallery+» появится в Настройках;
+  galleryplus:index → 'Галерея+'. Временные пробы с сервера удалены.
+
+Gallery+ 1.3.0 — стабильный размер карточек галереи на главной странице
+======================================================================
+  Правка templates/default/js/galleryplus.js
+  --------------------------------------------
+  - Симптом: на главной (frontpage = galleryplus:index) плитки были шириной
+    343 px в 3 колонки, на /galleryplus — 260 px в 4 колонки, при одинаковой
+    ширине окна. Разметка обеих страниц идентична:
+    section.container > main.row > article.col-lg > .galleryplus >
+    .galleryplus-grid; колонка одна, сайдбара нет, отличается только класс
+    body icms-frontpage (правил для него в теме нет). Оба URL грузят один и
+    тот же templates/default/js/galleryplus.js.
+  - Причина: жёсткий порог в расчёте колонок
+        var cols = Math.max(1, Math.floor((gridWidth + gap) / (260 + gap)));
+    ~20 px разницы (появившийся скроллбар, ширина окна, пристыкованный
+    DevTools) перескакивали порог 4 колонок на 3, и плитки растягивались до
+    343 px. Совпадение по цифрам: ширина 1053 px -> floor = 3 (343 px),
+    ширина 1076 px -> floor = 4 (260 px).
+  - Исправлено: Math.floor(...) -> Math.round(...). При той же ширине 1053 px
+    теперь 4 колонки по 254 px; при 1076 px остаётся 4 по 260 px, т.е. на
+    /galleryplus раскладка не изменилась. Мобильный режим (2 колонки) не
+    затронут.
+  - Добавлено пересчётивание раскладки: функция relayoutGrids() (снимает
+    класс jsly и заново вызывает galleryplusMasonry), вызов после load и
+    ResizeObserver на .galleryplus-grid, срабатывающий только при изменении
+    ширины. Размер карточек больше не зависит от того, когда браузер
+    показал вертикальную прокрутку.
+  - node --check: синтаксис в порядке. MD5 нового файла
+    a52b10eec27be6205314a6a497661282, 34266 байт (было 6f10e9ef... 33753 б).
+
+  Деплой
+  ------
+  - F:\OSPanel\home\demo.ru\templates\default\js\galleryplus.js — заменён.
+  - test.cms-php.ru: /home/demo_test/public_html/templates/default/js/
+    galleryplus.js — загружен по FTP, MD5 файла по HTTP совпадает с
+    локальным, Content-Length 34266, Last-Modified 05.10.2026.
+    Бэкап удалённого файла: temp\opencode\remote_galleryplus.js.bak.
+  - ОСТОРОЖНО: в HTML test.cms-php.ru версия ассета осталась
+    ?1788988562 (и для CSS, и для JS), хотя сам файл новый — источник
+    query-параметра в system/core/template.php не найден (addCSS/addJS
+    версию не добавляют; строки вида strtok($file,'?') — это про MERGE).
+    На demo.ru версия обновилась сама (1790970531). Для браузера на
+    test.cms-php.ru нужен Ctrl+F5.
+
+  Проверка разметки/счётчиков
+  --------------------------
+  - На главной и /galleryplus по 24 карточки в HTML (data-mode=infinite,
+    data-page=2, data-has-next=1). Значения «192/194 фото» из прошлых
+    отчётов — ошибочный подсчёт всех классов galleryplus-item-*;
+    класс position-absolute добавляет masonry-скрипт намеренно
+    (CSS: .galleryplus-grid .galleryplus-item.position-absolute).
+
+Сборка 1.3.0 (build=1, date=20261005)
+-------------------------------------
+  - Версия: 1.3.0 build=1 в manifest.ru.ini и manifest.en.ini (было
+    1.2.5 build=6). Описание 1.2.5 перенесено в 1.3.0, добавлены 3 пункта
+    про раскладку карточек (ru/en), манифесты без BOM.
+  - galleryplus.zip пересобран точечной заменой трёх записей
+    (package/templates/default/js/galleryplus.js, manifest.ru.ini,
+    manifest.en.ini) — 217441 б, 107 записей, [install]. Бэкап прежнего:
+    galleryplus.zip.b10.
+  - galleryplus_update_1.3.0.zip (НОВЫЙ, 191484 б, 69 записей, [update])
+    сделан копией galleryplus_update_1.2.5.zip с теми же тремя заменами.
+    Старый galleryplus_update_1.2.5.zip оставлен в папке как история.
+  - Сверка: install 65 файлов package/ и update 37 файлов package/ —
+    расхождений с исходниками 0 (сравнение по распаковке и MD5).
+  - НАЙДЕННЫЙ БАГ: в galleryplus_update_1.2.5.zip манифест содержал
+    [install] type="component" name="galleryplus" вместо [update] — ICMS
+    показал бы его как установку компонента, а не как обновление (п.1
+    ICMS_PACKAGE_NOTES.md «ГЛАВНЫЕ ГРАБЛИ»). В 1.3.0 исправлено в обоих
+    манифестах; install-архив корректно остался с [install]. Пакет 1.2.5
+    не опубликован, перевыпуск не нужен.
+  - Хуки главной (hooks/frontpage.php, hooks/frontpage_types.php) уже были
+    в обоих архивах 1.2.5 — причина «вывод на главную не в пакетах»
+    не подтвердилась: первая проверка искала вхождение с прямым слэшем,
+    в zip пути с обратным.
+
+## 2026-10-05 — сортировка по тегам Gallery+ (версия остаётся 1.3.0)
+
+ЗАДАЧА: фильтр по тегам под заголовком галереи. Поле ввода с подсказками существующих тегов,
+несколько тегов через чипы и кнопку «+», placeholder ровно «# сортировка по тегам», показываются
+только фото с этими тегами. Версию не поднимаем.
+
+ЧТО СДЕЛАНО
+1. actions/index.php — серверный фильтр: resolveActiveTags(), applyTagFilter(), buildTagFilter();
+   разбор GET-параметра tags (до 10 существующих тегов, ведущий «#» срезается); фильтр в
+   getPhotosCount/getPhotos/loadMore; ANY-семантика; albums не фильтруются; показ только при
+   use_photo_tags.
+2. templates/default/controllers/galleryplus/index.tpl.php — блок #galleryplus-tagfilter,
+   чипы/+/input/dropdown/«Сбросить», empty-state, теги в пагинации.
+3. templates/default/js/galleryplus.js — initTagFilter() (чипы, удаление, «+», автодополнение
+   через /tags/autocomplete, клавиатура). node --check — OK.
+4. templates/default/css/galleryplus.css — стили фильтра + мобильные правила.
+5. Языки ru/en — 5 констант, ключевая LANG_GALLERYPLUS_TAG_FILTER = «# сортировка по тегам».
+
+НАЙДЕННЫЕ И ИСПРАВЛЕННЫЕ БАГИ
+- Блок фильтра попал внутрь foreach карточек → 24 копии на странице. Перенесён под шапку.
+- pagebar: cmsPaginator не подставляет «%s» (дописывает &page=N сам) → битые ссылки вида
+  «page=%s&tags=…&page=2». Переведено на аргумент . Попутно исправлен такой же баг
+  в пагинации альбомов.
+- Версия: build=1 давал 1.3.1 (build = патч). Поставлено build=0 → 1.3.0.
+
+ПРОВЕРКА (demo.ru)
+- 24 карточки без фильтра; tags=девушки → 57 из 57 (БД и вывод совпали), все с этим тегом;
+  tags=девушки,фэнтази → 89 из 89 (OR подтверждён); несуществующий тег игнорируется;
+  тег без фото → 0 карточек + «Ничего не найдено по этим тегам»; AJAX page=2 фильтрует;
+  автодополнение отдаёт {id,label,value}; категория в data-base сохраняется; ошибок PHP нет.
+- Временные gp_tags.php / gp_check.php удалены, кэш сайта чистился.
+
+СБОРКА
+- galleryplus.zip → 221689 б, 107 записей, 71 файл сверено, расхождений 0.
+- galleryplus_update_1.3.0.zip → 195741 б, 69 записей, 43 файла, расхождений 0.
+- Оба манифеста: 1.3.0 build=0 date=20261005; install → [install], update → [update];
+  без BOM; описание дополнено пунктом про сортировку по тегам.
+- Бэкапы: galleryplus.zip.b11, galleryplus_update_1.3.0.zip.b11.
+- На test.cms-php.ru не выложено.
+
+ПОСЛЕ СБОРКИ — ИСПРАВЛЕНА РЕГРЕССИЯ ВЁРСТКИ (05.10.2026, та же версия 1.3.0 build=0)
+  - Симптом: на /galleryplus?mode=infinite отображалась одна плитка. Причина — при переносе блока
+  фильтра из тела `foreach` потерялся ОДИН закрывающий `</div>` карточки:div-счётчик
+  в карточке был 4 открытия / 3 закрытия, из-за чего карточки 2..24 вкладывались в первую,
+  masonry.position-absolute накладывал их друг на друга — визуально одна карточка.
+  - Проверено headless Edge (`--dump-dom`) ДО правки: 24 карточки в HTML, но уникальных
+  позиций меньше24. ПОСЛЕ правки: 24 карточки, все `position-absolute`, 24 уникальных
+  `left/top`, 21 уникальный `top`, высота сетки 2705.66px, ширина плитки 260.5px,
+  все 24 `<img>` с рассчитанной высотой. С фильтром «девушки»: высота 3482.49px.
+  - ВНИМАНИЕ: `php -l` и подсчёт карточек по HTML этот баг НЕ ловят — нужна проверка
+  баланса div (или headless-замер позиций). Для правок внутри тела `foreach` в этом шаблоне
+  сверять region's исходником из предыдущего архива.
+  - Пересобраны оба архива (заменена одна запись — `index.tpl.php`):
+  `galleryplus.zip` 221693 б (107 записей), `galleryplus_update_1.3.0.zip` 195745 б
+  (69 записей), сверка 71/43 файла, расхождений 0.
+  - Подтверждено требуемое поведение: без тега в поле показываются все фото (24 на странице,
+  id 347..312); с тегом «девушки» — только фото с этим тегом (id 308..144), все 24 фото
+  предыдущей выборки исчезают; «фэнтази» — своя выборка; два тега — объединение.
+
+ОТСТУП ПОД ФИЛЬТРОМ (05.10.2026)
+  - По замеру в headless Edge (CDP `Runtime.evaluate`): блок фильтра стоит ПОСЛЕ
+  `.galleryplus-header`, поэтому `margin-bottom: 24px` шапки уходил вверх, а снизу от поля
+  до сетки получалось 0 px — поле сливалось с плитками.
+  - Исправлено в `.galleryplus-tagfilter`: `margin: -4px 0 16px` (и убран бесполезный
+  `flex: 0 0 100%`, т.к. родитель — не flex). Замеры после правки: десктоп 1400 без тегов
+  и с двумя тегами — 16 px до сетки; 390 px без тегов — 16 px; 390 px с двумя тегами —
+  41.5 px (чипы с «+» переносятся на свою строку, поле встаёт ниже).
+  - Пересобраны оба архива (заменена запись `css/galleryplus.css`): `galleryplus.zip`
+  221685 б (107 записей), `galleryplus_update_1.3.0.zip` 195737 б (69 записей),
+  сверка 71/43 файла, расхождений 0.
+- Способ замера: headless Edge с `--remote-debugging-port` + `Runtime.evaluate`,
+  сравнение `getBoundingClientRect()` поля и `#galleryplus-grid` (скрипт во временной папке,
+  в пакет не входит).
+
+AJAX-ФИЛЬТРАЦИЯ ПО ТЕГАМ БЕЗ ПЕРЕЗАГРУЗКИ (05.10.2026)
+- Задача: при добавлении/удалении тега карточки должны исчезать/появляться без
+  перезагрузки страницы, masonry-сетка перестраивается, URL обновляется.
+- Серверная часть (`system/controllers/galleryplus/actions/index.php`):
+  - Добавлен метод `filterResult()` — рендерит карточки первой страницы, пустое состояние
+    и пагинацию и отдаёт JSON при `gp_filter=1` и AJAX.
+  - В `buildTagFilter()` добавлено сырое поле `tags` (без `rawurlencode`), чтобы
+    `html_pagebar()` не дублировал URL-кодирование.
+  - `page` в JSON-ответе теперь означает следующую страницу (2 для infinite, 1 для paged),
+    как и в обычном `loadMore`.
+- Клиентская часть (`templates/default/js/galleryplus.js`):
+  - `initTagFilter()` вместо `window.location.href` теперь вызывает `applyFilter()` по AJAX.
+  - `renderFilter()` заменяет содержимое `#galleryplus-grid`, обновляет пагинацию,
+    вызывает `relayoutGrids()`, синхронизирует чипы и кнопку «+», обновляет URL через
+    `history.pushState()`.
+  - Перехватываются клики по `.galleryplus-tagfilter-reset` (и в шапке, и в пустом
+    состоянии сетки) — сброс тоже без перезагрузки.
+  - `syncChips()` теперь создаёт ссылку «Сбросить» динамически, если она отсутствовала
+    в начальной разметке.
+  - Enter в поле добавляет тег только если он есть в списке подсказок (или выделен
+    стрелками); несуществующий тег не создаёт пустого чипа — поле подсвечивается красным.
+- Inline-скрипт в `index.tpl.php` (бесконечная прокрутка):
+  - Добавлено событие `galleryplus:filter-applied` — сбрасывает счётчик догрузки и
+    отменяет висящий запрос предыдущей выборки через `generation`/`pendingXhr`, чтобы
+    в сетку не попали карточки от старых тегов.
+  - URL догрузки строится без дублирования `mode`.
+  - Обработчик `popstate` перезагружает страницу при кнопке «назад» — простое и
+    надёжное поведение.
+- Подводные камни:
+  - CMS минифицирует HTML (убирает переводы строк), поэтому однострочные `//`
+    комментарии в inline-скрипте съедали следующий код и ломали весь скрипт
+    бесконечной прокрутки. Все `//` в inline-скриптах шаблона убраны.
+  - Первоначально пагинация с тегами кодировалась дважды (`%25D1%84...`), потому что
+    теги уже были `rawurlencode`. Переделано на передачу сырого значения `html_pagebar()`.
+- Тестирование в headless Edge (CDP, `--remote-debugging-port`):
+  - infinite: выбор подсказки «девушки» → карточки меняются (id 347..345 → 308..306),
+    высота сетки 2705.66px → 3482.49px; маркер `window.__gpMarker` сохраняется →
+    перезагрузки не было; догрузка следующей страницы → 48 карточек, page=3;
+    прокрутка вниз → 72 карточки, page=4.
+  - paged: ArrowDown+Enter «фэнтази» → карточки 307/305, пагинация пересобирается
+    (ссылки содержат `tags=...`), reset в шапке по AJAX возвращает исходное состояние.
+  - empty: серверный рендер с `tags=aaa@cms-php.ru` → 0 карточек, reset внутри сетки
+    возвращает 24 карточки без перезагрузки.
+  - Ошибок JS нет; все inline-скрипты проходят `new Function()`.
+- Описания в `manifest.ru.ini`/`manifest.en.ini` дополнены пунктом про AJAX-фильтрацию.
+- Пересобраны оба архива: `galleryplus.zip` 226489 б (107 записей),
+  `galleryplus_update_1.3.0.zip` 200490 б (69 записей), сверка 71/43 файла, расхождений 0.
+  Резервные копии предыдущей версии: `.b12`.
+
+КНОПКА «НАЗАД» В ЛАЙТБОКСЕ НА МОБИЛЬНЫХ (05.10.2026)
+- Проблема: при открытом лайтбоксе аппаратная/программная кнопка «Назад» на телефоне
+  уходила на предыдущую страницу браузера вместо закрытия просмотрщика.
+- Решение в `templates/default/js/galleryplus.js`:
+  - При открытии `openViewer()` вызывается `history.pushState({ galleryplusViewer: true }, ...)`.
+  - `closeViewer()` различает закрытие по кнопке «Назад» (`fromPopstate = true`)
+    и программное закрытие (крестик, фон, Escape): в программном случае вызывается
+    `history.back()` для удаления добавленной записи из истории.
+  - Внутри IIFE добавлен обработчик `popstate`: если открыт лайтбокс, он закрывается
+    вместо ухода со страницы.
+  - Глобальные флаги `window.__gpViewerOpen` / `window.__gpViewerClosing` позволяют
+    inline-обработчику `popstate` (для фильтра по тегам) не перезагружать страницу,
+    пока работает лайтбокс.
+- Решение в `templates/default/controllers/galleryplus/index.tpl.php`:
+  - Inline-обработчик `popstate` теперь проверяет `window.__gpViewerOpen`/
+    `window.__gpViewerClosing` и перезагружает страницу только при возврате к состоянию
+    AJAX-фильтра тегов.
+- Проверено в headless Edge с эмуляцией мобильного viewport (390×844):
+  - открытие фото → `history.length` увеличивается, флаг `__gpViewerOpen = true`;
+  - `history.back()` → лайтбокс закрывается, маркер `window.__m` не меняется,
+    URL остаётся на странице галереи;
+  - клик по крестику → лайтбокс закрывается, маркер не меняется;
+  - открытие лайтбокса после AJAX-фильтра тегов и нажатие «Назад» → возвращает к
+    отфильтрованной галерее без перезагрузки.
+- Пересобраны оба архива: `galleryplus.zip` 744198 б (107 записей),
+  `galleryplus_update_1.3.0.zip` 677257 б (69 записей), сверка 71/43 файла,
+  расхождений 0. Резервные копии предыдущей версии: `.b13`.
+
+ВЫБОР ФОТО НА СТРАНИЦЕ ПОИСКА ПО ТЕГУ + ФИКС ПАГИНАЦИИ (06.10.2026)
+- Проблема 1: на странице тега (`/tags/galleryplus-photo/<тег>`) админ/модератор не мог
+  выделять фото и массово удалять/переносить.
+- Решение в `system/controllers/galleryplus/hooks/tags_search.php`:
+  - добавлен метод `canSelect()` (admin либо модератор контента `galleryplus`);
+  - в `searchPhotos()` выводится панель выбора (`#galleryplus-selection-bar`): «выбрать все»,
+    счётчик, select перемещения (`getUserAlbumsList`) и кнопка удаления; в каждой карточке —
+    чекбокс `.galleryplus-select-cb[data-id]`; сетке добавлен `id="galleryplus-grid"`;
+  - inline-скрипт (однострочный, без `//`): `getChecked()/updateBar()/clearSelection()/
+    removeItems()` + пересборка masonry; XHR на `href_to('galleryplus','save')` с
+    `action=delete_photos` / `move_photos` (`ids`, `new_album_id`).
+- Проблема 2: на странице тега показывались не все фото по тегу — пагинация не работала.
+  Причина: `html_pagebar()` вызывался с перепутанным порядком аргументов
+  (`(page,total,perpage)` вместо `(page,perpage,total)`), поэтому при `total>perpage` он
+  возвращал пусто; плюс `limitPagePlus()` отдаёт `perpage+1` элемент, который не
+  отбрасывался; плюс `$total` считался через `getCount()` без фильтров видимости.
+- Решение: `$total` получаем через `getPhotosCount()`/`getAlbumsCount()` (с тег-джойном и
+  фильтрами видимости), лишний элемент убираем (`array_pop`), `html_pagebar()` вызываем как
+  `html_pagebar($page, $perpage, $total, $page_url)`.
+- Проверено локально (`demo.ru`): тег «ев» — 17 фото без пагинации; «девушки» — 57 фото →
+  3 страницы (24/24/9), ссылки вида `?page=2` корректны.
+- Проверено на проде (`amateur.spb.ru`): «ев» — 84 фото, 4 страницы; «девушки» — 419 фото,
+  18 страниц, страница 2 отдаёт «25-48»; панель выбора/чекбоксы/JS компилируются без ошибок.
+- Пересобраны оба архива: `galleryplus.zip` 226318 б (107 записей),
+  `galleryplus_update_1.3.0.zip` 202431 б (70 записей), `tags_search.php` 16305 б совпадает
+  с источником. Резервные копии предыдущей версии: `.b15`.
+
+ЛАЙТБОКС НА СТРАНИЦЕ ПОИСКА ПО ТЕГУ (06.10.2026)
+- Проблема: на странице тега клик по фото сразу открывал страницу фото вместо лайтбокса,
+  хотя `galleryplus.js`/`galleryplus.css` уже подключены.
+- Причина: разметка `#galleryplus-viewer` находилась только в `index.tpl.php` (главная),
+  а IIFE вьюера в `galleryplus.js` начинается с `var viewer = document.getElementById(
+  'galleryplus-viewer'); if (!viewer) return;` — без DOM вьюера весь блок (включая
+  делегированный обработчик `.galleryplus-viewer-link`) не регистрировался и клик шёл по
+  обычной ссылке.
+- Решение:
+  - разметка вьюера вынесена в общий partial
+    `templates/default/controllers/galleryplus/viewer.tpl.php`;
+  - `index.tpl.php` теперь рендерит её через `$this->renderChild('viewer', [...])`;
+  - в `hooks/tags_search.php` в конце `searchPhotos()` перед `return $html;` вьюер
+    добавляется через `ob_start(); $this->cms_template->renderControllerChild('galleryplus',
+    'viewer', [...]); $html .= ob_get_clean();`; сетке добавлены `data-is-guest`/
+    `data-login-url`.
+- Проверено локально (`demo.ru`, headless Edge + CDP): на `/tags/galleryplus-photo/ев` и на
+  главной `/galleryplus` клик по фото открывает `#galleryplus-viewer` без перехода, клик по
+  названию ведёт на страницу фото (`/galleryplus/<slug>.html`), ошибок JS нет.
+- Проверено на проде (`amateur.spb.ru`, гость): «ев» — 24 карточки, вьюер в DOM; клик по фото
+  открывает лайтбокс, клик по названию → `/galleryplus/retro-3.html`; ошибок JS нет.
+- Файлы на проде (хеши совпали): `templates/default/controllers/galleryplus/index.tpl.php`
+  (26015 б), `viewer.tpl.php` (7782 б), `system/controllers/galleryplus/hooks/tags_search.php`
+  (17022 б). Бэкап прод-версий перед заливкой — в `prod_bk16`.
+- Пересобраны оба архива: `galleryplus.zip` 227179 б (108 записей),
+  `galleryplus_update_1.3.0.zip` 203292 б (71 запись); `viewer.tpl.php` добавлен в оба архива,
+  `index.tpl.php`/`tags_search.php` обновлены. Резервные копии предыдущей версии: `.b16`.
+
+ОПИСАНИЕ ОБНОВЛЕНИЯ 1.3.0 (06.10.2026)
+- Последняя опубликованная версия — 1.2.4 (диапазон обновления 1.2.4 → 1.3.0). Версия 1.2.5
+  не публиковалась, поэтому в манифестах (ru/en) промежуточные версии не упоминаются, а
+  описание обновления собрано как изменения 1.2.5 + 1.3.0:
+  - 1.3.0: стабильный размер плиток (округление колонок + ResizeObserver), сортировка по
+    тегам (поле/чипы/AJAX без перезагрузки), выбор фото и лайтбокс на странице поиска по
+    тегу, исправление постраничной навигации на странице тега;
+  - 1.2.5: главная страница сайта = галерея, кнопка «Копировать описание», чёрная галочка
+    выбора, фикс переноса фото в альбом, авторегистрация событий в cms_events.
+- Из описания убраны пункты, относящиеся к опубликованным версиям (системный поиск из 1.2.4,
+  сокращение описания в лайтбоксе из 1.2.3, биллинг/прайс/оригиналы/виджет-карта и пр.).
+- Версия и дата без изменений: 1.3.0 build=0 date=20261006.
+- Пересобраны оба архива после правки манифестов: `galleryplus.zip` 225539 б (108 записей),
+  `galleryplus_update_1.3.0.zip` 201652 б (71 запись); в install-архиве [install], в
+  update-архиве [update], ссылок на 1.2.x нет. Бэкапы предыдущей сборки: `.b17`.
+
+ИСПРАВЛЕНИЕ АВТОКОМПЛИТА ТЕГОВ НА СТРАНИЦЕ ЗАГРУЗКИ (1.3.0)
+- На `/galleryplus/upload` подсказки тегов появлялись только для первого тега, для второго и
+  последующих — нет. Причина: в `upload.tpl.php` вызовы `initAutocomplete(...)` передавали
+  `multiple=false`, из-за чего введённая строка искалась целиком, а не по последнему тегу
+  после разделителя (`,`). На страницах редактирования фото/альбома тем же вызовам передаётся
+  `true`, поэтому там автокомплит работает для каждого тега.
+- Исправлено в `templates/default/controllers/galleryplus/upload.tpl.php`:
+  - строка 498: `initAutocomplete(photoTagId, false, ...)` → `initAutocomplete(photoTagId, true, ...)`
+    (динамическое поле тегов фото в списке загрузки);
+  - строка 577: `initAutocomplete('album-settings-tags', false, ...)` →
+    `initAutocomplete('album-settings-tags', true, ...)` (теги нового альбома).
+- Проверено локально (`demo.ru`) и на проде (`amateur.spb.ru`, headless Edge + CDP): отданный
+  HTML содержит оба вызова с `true`; после ввода «ев», запятой и «де» список показывает теги
+  для «де» (напр. «девушки»), тогда как со старым `false` список не обновлялся; ошибок JS нет.
+- Файл на проде обновлён, SHA256 совпал: `templates/default/controllers/galleryplus/upload.tpl.php`
+  (31344 б, SHA `201B803F82AF6D58D7E89F12D3537AA76050EEAC2F9700754BE4C14FD08EA284`).
+- Пересобраны архивы: `galleryplus.zip` 225540 б (108 записей),
+  `galleryplus_update_1.3.0.zip` 201653 б (71 запись); бэкапы предыдущей сборки — `.b18`.
+
+ОПИСАНИЕ 1.3.0 — УТОЧНЕНИЕ (06.10.2026)
+- В описании пакета (manifest.ru.ini / manifest.en.ini) добавлен пункт про исправление
+  автокомплита тегов на странице загрузки; манифесты пересобраны, BOM отсутствует.
+- Пересобраны архивы: `galleryplus.zip` 225711 б (108 записей),
+  `galleryplus_update_1.3.0.zip` 201824 б (71 запись); бэкапы предыдущей сборки - `.b19`.
+- Пакет опубликован на GitHub: репозиторий Kupers/galleryplus-instantcms, релиз v1.3.0
+  (вложения galleryplus.zip и galleryplus_update_1.3.0.zip).
+
+Версия 1.3.1 (09.10.2026) — корректное превью фото в соцсетях (Telegram)
+=======================================================================
+- Проблема: при отправке ссылки на страницу фото в Telegram превью-картинка не
+  показывалась — в сообщении были только ссылка и имя файла изображения.
+- Причина: в метатегах og:image, og:url и twitter:image на странице фото
+  выводились ОТНОСИТЕЛЬНЫЕ URL (напр. /upload/.../v-kozhe-...-big.webp и
+  /galleryplus/v-kozhe-1052.html). Соцсети (Telegram) не разрешают относительные
+  URL в og-тегах и картинку не подгружают. Сама картинка по URL отдаётся 200
+  (Content-Type image/webp, 28568 б), т.е. дело именно в относительном адресе.
+- Исправлено в templates/default/controllers/galleryplus/view.tpl.php:
+  - абсолютный хост берётся из реального запроса:
+    $this->controller->request->getScheme() . '://' . getServer('HTTP_HOST'),
+    фолбэк — $this->site_config->host;
+  - og:image / og:url / twitter:image формируются как абсолютные; уже абсолютные
+    URL не трогаются (preg_match '^https?://');
+  - обычные изображения на странице остались относительными (/upload/...),
+    регрессий нет.
+- Прод (amateur.spb.ru): шаблон залит, проверено —
+  og:image = https://amateur.spb.ru/upload/galleryplus/Kuper/2026/10/v-kozhe-72363d2f-galleryplus-big.webp,
+  og:url = https://amateur.spb.ru/galleryplus/v-kozhe-1052.html.
+  Бэкап прод-версии — temp\opencode\tf\prod_bk20_view.tpl.php.
+- ВАЖНО: Telegram кэширует превью; у ранее отправленных ссылок картинка появится
+  после сброса кэша (переслать ссылку боту @WebpageBot) либо при открытии ссылки
+  с новым параметром (?v=N).
+
+ИСПРАВЛЕНИЕ КОНФИГА САЙТА (09.10.2026)
+- В system/config/config.php на проде после переезда остались устаревшие домены:
+  'host' => 'https://test.cms-php.ru', 'upload_host' => 'https://test.cms-php.ru/upload'.
+  Из-за этого абсолютные ссылки ядра вели на старый домен (напр. opensearch
+  https://test.cms-php.ru/search/opensearch).
+- Исправлено на боевом: 'host' => 'https://amateur.spb.ru',
+  'upload_host' => 'https://amateur.spb.ru/upload'. Бэкап исходного конфига —
+  temp\opencode\tf\prod_bk20_config.php.
+- Проверено: opensearch = https://amateur.spb.ru/search/opensearch; og:image/og:url
+  абсолютные на amateur.spb.ru; подстроки «upload/upload» на странице 0,
+  обычные <img> по-прежнему «/upload/...» — размножения пути нет (в ядре
+  upload_host_abs = upload_host до вырезания хоста, а upload_host становится
+  относительным '/upload').
+
+СБОРКА 1.3.1 (09.10.2026)
+- Версия: manifest.ru.ini / manifest.en.ini build=1 date=20261009 (было 1.3.0
+  build=0 date=20261006); в описание (ru/en) добавлен пункт про абсолютные
+  og:image/og:url/twitter:image; манифесты без BOM.
+- galleryplus.zip ([install]) — 226282 б, 108 записей. Бэкап прежней сборки:
+  galleryplus.zip.b20.
+- galleryplus_update_1.3.1.zip ([update], 7 записей: icon.png, install.php,
+  install.sql, uninstall.php, manifest.ru.ini, manifest.en.ini и
+  package\templates\default\controllers\galleryplus\view.tpl.php) — 67418 б.
+- Изменённый view.tpl.php (23375 б, SHA256
+  56E60A814F3C0D2E93E2C38EE4A5C5C77531DA8F55805FEFC4FB51D681E4ED3D) найден в обоих
+  архивах и совпадает с источником.
+- НА GITHUB НЕ ПУБЛИКОВАЛОСЬ (по решению автора). Удалены временные ftp.ps1,
+  update_list_1.3.1.zip.
+
+ДОПОЛНИТЕЛЬНЫЕ ИСПРАВЛЕНИЯ 1.3.1 (лайтбокс: комментарии и аватар)
+================================================================
+- Проблема (в lightbox на главной галерее): при нажатии «написать комментарий»
+  возникала «Uncaught ReferenceError: LANG_SEND is not defined» в
+  icms.comments.add; из-за исключения возврат false не срабатывал и ссылка
+  #reply уводила страницу. Также запрашивался несуществующий аватар, например
+  https://amateur.spb.ru/---normal:%20000/u1/...pngsmall:%20000/...pngmicro:%20000/...
+  (404).
+- Причина аватара: в БД поле user_avatar хранится как YAML-строка
+  («---\nnormal: …\nsmall: …\nmicro: …»). В galleryplus она попадала как есть в
+  data-object и затем в viewerAvatar.src, т.е. в src уходила YAML-строка с
+  переносами (в URL они «схлопывались», отсюда мусорный путь).
+  Исправлено: в system/controllers/galleryplus/model.php во всех выборках
+  (getPhotos, getPhotoBySlug, getFavoritePhotos, getPendingPhotos,
+  getSimilarPhotos) значение берётся через html_avatar_image_src($item['user_avatar'], 'small');
+  в templates/default/controllers/galleryplus/view.tpl.php вместо повторной
+  конвертации html_avatar_image(...) выводится готовый <img> с URL.
+- Причина LANG_SEND: панель комментариев вставляет нативный HTML виджета ICMS
+  (controllers/comments/list.tpl.php) через innerHTML, а браузер НЕ выполняет
+  вставленные через innerHTML <script>. В том скрипте как раз объявляются
+  LANG_SEND/LANG_SAVE/… (getLangJS) и вызывается icms.comments.init(). Без него
+  icms.comments.add падал на LANG_SEND.
+  Исправлено: в templates/default/js/galleryplus.js добавлена функция
+  runScripts(container), которая после innerHTML пересоздаёт <script>-узлы
+  (переносит src/textContent), заставляя их выполняться; вызвана в
+  openCommentsPanel() после вставки r.html (и в fallback-ветке catch).
+- Проверка синтаксиса: PHP 7.4 lint для model.php и view.tpl.php — OK; JS — OK.
+- ДЕПЛОЙ: 3 файла залиты на прод amateur.spb.ru (бэкапы prod_bk21_model.php,
+  prod_bk21_view.tpl.php, prod_bk21_galleryplus.js) и скопированы на локальный
+  demo.ru (бэкапы demo_bk_*.php/.js). Хэши прод-файлов совпадают с локальными.
+- ПЕРЕСБОРКА АРХИВОВ 1.3.1 (после этих правок):
+  - galleryplus.zip ([install]) — 226422 б, 108 записей (бэкап galleryplus.zip.b21).
+  - galleryplus_update_1.3.1.zip ([update]) — 88145 б, 9 записей: icon.png,
+    install.php, install.sql, uninstall.php, manifest.ru.ini, manifest.en.ini,
+    package\templates\default\controllers\galleryplus\view.tpl.php,
+    package\system\controllers\galleryplus\model.php,
+    package\templates\default\js\galleryplus.js (бэкап
+    galleryplus_update_1.3.1.zip.b21).
+  - Изменённые файлы внутри обоих архивов совпадают по SHA256 с источником.
+- ОПУБЛИКОВАНО НА GITHUB (11.10.2026):
+  релиз https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.4.0
+  (tag v1.4.0 -> коммит 439ed4d, помечен Latest).
+  - Ассеты релиза: galleryplus.zip (231284 б) и galleryplus_update_1.4.0.zip
+    (231281 б).
+  - В main залит исходный код 1.4.0 (коммит «Gallery+ 1.4.0 - ...»):
+    16 файлов (15 изменено + новый actions/suggest.php),
+    +1084 / -67. Репозиторий до этого был на уровне 1.3.0
+    (изменения 1.3.1 в исходники не коммитились), теперь синхронизирован.
+  - Примечание: git в клоне с core.autocrlf=true — при `git add -A` CRLF-артефакты
+    статуса схлопнулись, закоммичены только реальные изменения.
+=== ИСПРАВЛЕНИЕ "ПИСАТЬ КОММЕНТАРИЙ" v1.3.1 (редактор) ===
+- Проблема: после вставки панели комментариев в лайтбоксе в консоли ошибка
+  "Uncaught TypeError: Cannot set properties of undefined (setting 'url_delete')"
+  в init_tinymce (wysiwyg/tinymce/wysiwyg.class.php:285). Причина: в панель
+  через innerHTML вставляется родной HTML-виджет комментариев ICMS вместе с
+  inline-<script> инициализации WYSIWYG-редактора (init_tinymce), но
+  общестраничные ассеты редактора (files.js -> icms.files, tinymce.min.js)
+  на странице галереи не подключены.
+- Решение: в templates/default/js/galleryplus.js функция runScripts() теперь
+  пропускает скрипты инициализации любого WYSIWYG-редактора (маркеры:
+  init_tinymce, init_redactor, init_markitup, init_ace, tiny_global_options,
+  markitup_global_options, icms.files.url_delete, addWysiwygsInsertPool),
+  но продолжает выполнять остальные (getLangJS с LANG_SEND/LANG_SAVE и
+  icms.comments.init). Поле остаётся обычным <textarea>, что работает для
+  всех редакторов: icms.forms.wysiwygInit() при отсутствии пула вызывает
+  callback, а icms.forms.toJSON() читает значение textarea.
+- Проверка: node --check galleryplus.js -- OK.
+- Деплой: galleryplus.js обновлён на amateur.spb.ru (бэкап
+  prod_bk21b_galleryplus.js) и на demo.ru (бэкап galleryplus.js.bk_editorfix).
+  Хэш источника совпадает с прод-версией.
+- Архивы 1.3.1 пересобраны: galleryplus.zip ([install]) -- 226620 б, 108
+  записей (бэкап galleryplus.zip.b22); galleryplus_update_1.3.1.zip
+  ([update]) -- 88343 б, 9 записей (бэкап galleryplus_update_1.3.1.zip.b22).
+  galleryplus.js внутри обоих архивов совпадает с источником по SHA256.
+- НЕ ОПУБЛИКОВАНО НА GITHUB.
+
+=== МАНИФЕСТ 1.3.1 — ОПИСАНИЕ СОКРАЩЕНО (10.10.2026) ===
+- Проблема: описание 1.3.1 дублировало весь список изменений 1.3.0 (13 пунктов)
+  и было слишком большим.
+- Оставлены только фактические изменения 1.3.1 (3 пункта) в manifest.ru.ini и
+  manifest.en.ini:
+  1) абсолютные og:image/og:url/twitter:image — превью фото в соцсетях (Telegram);
+  2) лайтбокс, «Написать комментарий» — форма не закрывает лайтбокс и нет ошибки
+     JS редактора (Cannot set properties of undefined (setting 'url_delete'));
+  3) лайтбокс, комментарии — корректный аватар пользователя (YAML → URL).
+- Манифесты без BOM.
+- Пересобраны архивы: galleryplus.zip ([install], 108 записей, 224131 б, бэкап
+  galleryplus.zip.b23) и galleryplus_update_1.3.1.zip ([update], 9 записей, 85855 б,
+  бэкап galleryplus_update_1.3.1.zip.b23). В обоих манифестах text[]=4, секции
+  [install]/[update] корректны.
+- НЕ ОПУБЛИКОВАНО НА GITHUB.
+=== ПУБЛИКАЦИЯ 1.3.1 НА GITHUB (10.10.2026) ===
+- Опубликован релиз v1.3.1 в Kupers/galleryplus-instantcms (Latest):
+  https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.3.1
+- Вложения: galleryplus.zip (224131 б, SHA256
+  dab99522b549cc90499eeab899f6efa5c2609d72cac374e2e7c9190abb062bf7) и
+  galleryplus_update_1.3.1.zip (85855 б, SHA256
+  ac909d4eb70f31e0b68eeab0c3e62f3f5ddcc54bab54a1f7d42feeb63252fcd6).
+- Тело релиза — 3 пункта изменений 1.3.1 (превью в соцсетях, «Написать
+  комментарий», аватар в комментариях).
+
+=== ИСПРАВЛЕНИЕ СБРОСА НАСТРОЕК ПРИ ОБНОВЛЕНИИ (10.10.2026) ===
+- Проблема: при обновлении компонента выключенные в админке чекбоксы
+  (хранятся как null) сбрасывались на значения по умолчанию (часто 1).
+- Причина 1 (ядро ICMS): installer componentUpdate() пересобирает опции через
+  cmsForm::parse(new cmsRequest(loadOptions()), is_submitted=false). Для поля
+  fieldCheckbox при значении null подставляется default. Подтверждено тестом
+  на demo.ru (PHP 8.3 CLI, реальный ICMS + form_options.php):
+  show_original=null -> 1, use_categories=null -> 0 (дефолт 0), logging_enabled=null -> 1.
+- Причина 2 (наш install.php): after_install_package() жёстко перезаписывал
+  cms_controllers.options дефолтным YAML при КАЖДОМ install/update.
+- Исправление в install.php:
+  - install_package() (выполняется ДО componentUpdate, см. installer::install)
+    запоминает текущие опции контроллера в $GLOBALS['galleryplus_pre_options'];
+  - after_install_package() различает установку и обновление:
+    * чистая установка (pre=null): выполняется ПРЕЖНИЙ код — прямая запись
+      дефолтного YAML (UPDATE cms_controllers SET options = '<yaml>'). Поведение
+      установочного пакета не меняется вообще (тот же SQL, та же строка);
+    * обновление (pre — массив): array_merge($current, $defaults, $pre) —
+      значения админа (включая null) в приоритете; недостающие/новые ключи
+      добираются из current (пересобранных ядром) и $defaults.
+- ИТОГ: изменения по чекбоксам по умолчанию касаются ТОЛЬКО обновления.
+- Проверка (раунд-трип на demo.ru, реальный ICMS + form_options.php):
+  * TEST A (установка): сохранённые опции равны YAML-дефолтам — PASS;
+  * TEST B (обновление): show_original/logging_enabled остаются null,
+    пользовательский limit=12 сохранён, preset_small присутствует — PASS.
+  Опции восстановлены в исходное состояние.
+- ВАЖНО: дефолты формы (fieldCheckbox->default) существенно отличаются от
+  жёсткого YAML (напр. use_photo_tags форма=0 vs YAML=1, default_mode
+  albums vs infinite, naming_scheme original vs mixed, show_adult_to_guests 0 vs 1),
+  поэтому ветка «чистая установка» возвращает именно YAML, а не результат parse.
+- install.php общий для install- и update-архивов.
+
+НОВЫЕ ФУНКЦИИ 1.4.0 (в 1.3.1 не публиковались)
+- Фильтр по альбомам на странице галереи: поиск по названию (title) или автору
+  с автоподсказками через /galleryplus/suggest (новое действие
+  actions/suggest.php, метод model->suggestAlbumValues), показ только фото
+  выбранных альбомов, сброс. Ключи LANG_GALLERYPLUS_ALBUM_FILTER_*.
+- Массовое назначение тегов на странице альбома: кнопка «Теги» в панели выбора,
+  действие save.php (action=add_tags) с проверкой прав (admin/модератор/владелец),
+  функция initSelectionTags() в templates/default/js/galleryplus.js.
+  Ключи LANG_GALLERYPLUS_ADD_TAGS[_EMPTY|_APPLIED|_ERROR].
+  JS вынесен в внешний galleryplus.js (inline-скрипт ломается минификатором HTML).
+- Исправление: на мобильных контейнер .galleryplus-view-actions теперь
+  flex-wrap: wrap — кнопка «Скачать» на странице фото не выходит за пределы экрана.
+
+СБОРКА 1.4.0
+- Версия: manifest.ru.ini / manifest.en.ini — minor=4 build=0 date=20261010;
+  описание (ru/en) — 5 пунктов 1.4.0; манифесты без BOM.
+- Изменённые относительно 1.3.1 файлы: install.php, actions/album.php,
+  actions/save.php, model.php, routes.php, actions/index.php, actions/suggest.php
+  (новый), album.tpl.php, index.tpl.php, galleryplus.js, galleryplus.css,
+  languages ru/en galleryplus.php.
+- Сборка новым скриптом build_full.ps1 (обход репозитория, а не список из
+  прошлого архива) — поэтому новый suggest.php попал в оба архива.
+- galleryplus.zip ([install]) — 109 записей (73 файла), 231284 б, SHA256
+  1A2DF677EC628A546B7FE0934A225E230E10A9A7EC1948AEAC9FBA177C9DFDC7.
+  Бэкап прежней сборки — galleryplus.zip.b24.
+- galleryplus_update_1.4.0.zip ([update], [update] в обоих манифестах) —
+  109 записей (73 файла), 231281 б, SHA256
+  1994D5C43201555BBAF91EAE6BC4207AAFC41789A04E6C58866E2997512C77B6.
+  install.sql включён, поэтому install_package() выполняется и сохранение
+  настроек работает.
+- Сверка содержимого архивов с репозиторием: 73/73 и 71/71 файла, расхождений 0.
+- ДЕПЛОЙ НА ПРОД amateur.spb.ru (11.10.2026, вечер — после грейсфул-фолбэка):
+  FTP kuper-spb.ru (FileZilla sitemanager: amateur_ru / k926ck98), docroot
+  /home/amateur_ru/public_html. Залиты 22 файла возрастного гейта (model.php,
+  frontend.php, actions index/album/favorites/view, hooks tags_search/
+  user_tab_show, widgets photos/random widget.php + 2 tpl, form_options.php,
+  lang ru/en, шаблоны index/album/favorites/favorites_tab/view + 2 тпл
+  виджетов, js/galleryplus.js, css/galleryplus.css). Прод был на состоянии
+  tagblur-деплоя 11.10 18:02 (frontend.php ещё без isAdultConfirmed/
+  isAdultLocked, model 64861 б и т.д.) — все 22 файла реально изменились.
+  Бэкап прод-файлов: tf\prod_fetch (скачаны ДО заливки), зеркало пакета:
+  tf\prodpush. После заливки свежая выкачка по FTP -> SHA256 всех 22 файлов
+  байт-в-байт = package (mismatches 0). Проверено HTTP: /galleryplus/ 200,
+  сетка с data-adult-lock/data-adult-warn, css содержит .galleryplus-toast,
+  js — galleryplusToast. Гость: data-adult-lock="1" (редирект на логин при
+  клике на 18+), опции hide_adult_for_underage на проде нет -> default 0.
+  Временные скрипты на проде не оставались (заливались только 22 файла).
+- НА GITHUB НЕ ПУБЛИКОВАЛОСЬ.
+
+1.4.1 (11.10.2026)
+- ИСПРАВЛЕНИЕ: страница тегов (/tags/galleryplus-photo/...) показывала
+  фотографии из взрослых (18+) альбомов БЕЗ блюра — фото из таких альбомов
+  отображались полностью (пример на проде: amateur.spb.ru/galleryplus/v-shube-5.html).
+- Причина: searchPhotos() в hooks/tags_search.php не вызывал applyAdultFilter(),
+  флаг is_adult у фото оставался пустым, поэтому вёрстка не добавляла класс
+  galleryplus-item--adult, блюр на img, бейдж 18+ и флаг adult в lightbox-объект
+  (в отличие от index.php и album.php).
+- Исправление: после getPhotos() и resetFilters() добавлен вызов
+  $photos = $this->applyAdultFilter($photos); — логика полностью повторяет
+  index.php/album.php: фото взрослого альбома для не-владельца идут с блюром
+  при show_adult_in_feed=1 и скрываются при show_adult_in_feed=0; владелец и
+  public-фото не меняются.
+- ИСПРАВЛЕНИЕ 2: блок «Похожие фото» на странице фотографии (actions/view.php +
+  model->getSimilarPhotos + view.tpl.php) показывал фото из взрослых (18+)
+  альбомов БЕЗ блюра, причём даже из ДРУГИХ альбомов (по общим тегам) — пример
+  на проде: страница amateur.spb.ru/galleryplus/flexy-image-...html показывала
+  фото amateur.spb.ru/galleryplus/v-vanne-1073.html полностью.
+  Причины: (а) getSimilarPhotos ставил skip_visible_albums_filter=true и не
+  фильтровал видимость альбомов даже для tag-фото из чужих альбомов;
+  (б) view.php не вызывал applyAdultFilter; (в) шаблон view.tpl.php в блоке
+  похожих игнорировал adult (класс, блюр, бейдж 18+, флаг adult в светбоксе).
+  Исправление: (а) вместо skip — filterVisibleAlbums($user_id, ...) в
+  getSimilarPhotos (public/adult/свои; для гостей +adult при show_adult_to_guests;
+  недоступные приватные альбомы исключены); (б) в view.php добавлен
+  $similar_photos = $this->applyAdultFilter($similar_photos);
+  (в) шаблон: galleryplus-item--adult + galleryplus-blurred + бейдж 18+ +
+  'adult' в data-object, если $sp['is_adult'].
+  Проверено на демо: (1) альбом san4o -> adult, страница фото 309 — в похожих
+  5 фото с блюром, public-фото без блюра; (2) тег zz-sim-test на публичном фото
+  110 и на 309 — в похожих фото 110 первым идёт 309 с блюром, остальные без.
+  До фикса в обоих случаях блюра не было вовсе (0 blurred / 0 item--adult).
+  Демо-данные откатаны (альбомы public, тестовые теги удалены).
+- Версия: manifest.ru.ini / manifest.en.ini — major=1 minor=4 build=1
+  date=20261011; первые пункты [description] — именно эти исправления (ru/en);
+  манифесты без BOM.
+- galleryplus.zip ([install]) — 109 записей (73 файла), 235432 б, SHA256
+  3E51819284D077AA98D174F4E5F74160DF999D9FAB389A175F3C954C0EB27981.
+- galleryplus_update_1.4.1.zip ([update] в обоих манифестах) — 109 записей
+  (73 файла), 235430 б, SHA256
+  B997C1BC7ECC08C657C5239F361325125EA300E0D178BC6D6180B0610C07F78C.
+  install.sql включён, install_package() выполняется -> настройки не сбрасываются.
+- Сверка архивов с репозиторием: 73/73 файла в обоих архивах, расхождений 0.
+- Изменённые относительно 1.4.0 файлы: hooks/tags_search.php (+1 строка),
+  model.php (getSimilarPhotos: фильтр видимости альбомов), actions/view.php
+  (+applyAdultFilter к похожим), view.tpl.php (адult-оформление похожих),
+  manifest.ru.ini, manifest.en.ini.
+- ВОЗРАСТНОЙ ГЕЙТ (дополнение к 1.4.1, см. changelog отдельно):
+  цель — если пользователю меньше 18 или в профиле не указана дата рождения,
+  блюр не снимается НИГДЕ (галерея, альбомы, избранное, теги, «Похожие»,
+  виджеты photos/random), а при клике на 18+ — предупреждение.
+  Опции: show_adult_to_guests (гостям) и НОВАЯ hide_adult_for_underage
+  («Не показывать 18+ под блюром пользователям младше 18»).
+- model.php: isAdultConfirmed() — возраст из birth_date
+  ((int)date('Ymd') - (int)date('Ymd', strtotime(birth_date)) >= 180000),
+  NULL/невалидная/младше 18 => false; исключение — админ
+  (cmsUser::isAdmin) и модераторы (moderation->userIsContentModerator,
+  с method_exists). isAdultLocked($user_id) — кэш per-user
+  ($adult_lock_cache): hide_adult_for_underage И НЕ isAdultConfirmed.
+  applyAdultFilter($photos, ?user_id, $context): для фото из взрослых альбомов —
+  владелец видит без блюра (is_adult=false); в контексте grid/feed НЕ-владельцу
+  ставятся is_adult=true + adult_lock=true (статический блюр карточки);
+  в контексте view только is_adult=true (owned_source — блюр во вьюере).
+  ОПЦИЯ hide_adult_for_underage: applyAdultFilter полностью УДАЛЯЕТ
+  adult-фото из выдач у «заблокированных» (неподтверждённых и не админ/модератор)
+  — карточки не видны вовсе, даже размытые.
+- frontend.php: обёртки applyAdultFilter($photos, $user_id, $context),
+  isAdultConfirmed, isAdultLocked.
+- ЭКШЕНЫ: index/album/favorites — $grid_adult_lock = isAdultLocked(current);
+  view.php — $view_adult_lock = isAdultLocked; при hide_adult_for_underage у
+  заблокированных ВЬЮЕР закрыт: $age_locked_69 = isAdultConfirmed(current) ? '' : 1…
+  (агрегат: гостю/неподтверждённому рендер панели-заглушки вместо вьюера,
+  только для adult-фото). similar: applyAdultFilter(..., context=grid).
+- hooks/tags_search.php: grid-атрибуты data-adult-lock/data-adult-warn
+  + applyAdultFilter($result['photos'], $current_user_id, 'grid').
+- ШАБЛОНЫ: index/album/favorites/favorites_tab/tags(grid.php) — на сетке
+  data-adult-lock="1/0" data-adult-warn="Контент для взрослых. Укажите дату
+  рождения в профиле для просмотра" (из lang ADULT_AGE_WARN); карточки --
+  galleryplus-item--adult, img class galleryplus-blurred, бейдж
+  galleryplus-adult-badge 18+. view.tpl.php — при $view_adult_lock вместо
+  вьюера панель .galleryplus-view-adult-overlay со ссылкой «Указать дату
+  рождения» (стиль ICMS: .post_overlay /*blur*/ .fixed-overlap, текст из
+  lang ADULT_AGE), у похожих data-adult-lock/data-adult-warn.
+- ВИДЖЕТЫ widgets/photos|random/widget.php: $photos =
+  $model->applyAdultFilter($photos, $current_user_id, 'grid'); шаблоны
+  photos.tpl.php/random.tpl.php — galleryplus-item--adult + galleryplus-blurred
+  + бейдж 18+.
+- galleryplus.js: findGrid() находит grid по id/class и data-adult-lock;
+  isGuest(item), isAdultLocked(item); openViewer — blur во вьюере при
+  obj.adult && (guest || locked); обработчик клика по карточке (~1517):
+  adult-карточку guest -> редирект на /auth/login; при adult-lock="1" — НЕ
+  открывать вьюер, показать galleryplusToast с текстом data-adult-warn;
+  иначе открыть. GalleryPlusGrid.api/scrollTop; чтобы не разрывать API.
+  galleryplusToast/closeToast — класс .galleryplus-toast (.show),
+  css в galleryplus.css (белый текст, 16px, z-индекс 10000, сверху/снизу).
+- АДМИНКА backend/forms/form_options.php: чекбокс hide_adult_for_underage
+  (после show_adult_to_guests); default 0. install.php: в YAML
+  show_adult_to_guests: 1 после — hide_adult_for_underage: 0.
+- LANG ru/en (galleryplus.php): +LANG_GALLERYPLUS_HIDE_ADULT_FOR_UNDERAGE(+_HINT),
+  _ADULT_AGE_WARN, _ADULT_AGE, _ADULT_AGE_SET.
+- ФИНАЛЬНАЯ ВЕРСИЯ БЕЗ БЛЮРА НЕ ПУБЛИКОВАЛАСЬ НИ ГДЕ. Пользователь просил
+  НЕ менять гостевой путь (show_adult_to_guests) — блюра у гостей по-прежнему
+  нет, они видят размытые карточки + блюр во вьюере.
+- БРАУЗЕРНОЕ E2E (headless Edge CDP, age_e2e.js): user2 (born? — birth_date
+  NULL) на тег-странице: карточка 18+ блюр+бейдж, grid adult-lock=1, клик по
+  карточке -> вьюер НЕ открывается + тост «Контент для взрослых. Укажите дату
+  рождения в профиле для просмотра»; админ (1985): card без блюра (владелец
+  альбома), клик -> вьюер открывается, img без блюра, JS-ошибок нет.
+- АДМИНКА демо: form_options.php на демо был старее (не было hide... и
+  show_copy_desc) — пересинхронизирован с package (также actions/edit.php).
+  Чекбокс рендерится (id=hide_adult_for_underage, default 0), round-trip
+  проверен: вкл -> save -> reload=on, выкл -> save -> reload=off; на диске
+  опция отсутствует (default 0) / show_adult_to_guests: 1 сохранился.
+- ИТОГОВЫЕ архивы 1.4.1 пересобраны ПОСЛЕ возрастного гейта:
+  galleryplus.zip 235931 б SHA256
+  560724124DE539B6054FB84B3395C77E07AEADCCE88CF8E64057001D166A59C3;
+  galleryplus_update_1.4.1.zip 235929 б SHA256
+  0BC7A2AB9B1731EA2E129512A533F5FBC90BA4A8CA9EF0CCF559B6A172B4A9CC;
+  verify141.ps1: 73/73 файла, расхождений 0, манифесты install/update
+  расставлены верно, без BOM. Старые архивы: galleryplus.zip.b25,
+  galleryplus_update_1.4.1.zip.pre-agegate, galleryplus.zip.pre-fallback,
+  galleryplus_update_1.4.1.zip.pre-fallback.
+- ГРЕЙСФУЛ-ФОЛБЭК ПРИ ОТСУТСТВИИ ПОЛЯ birth_date (по просьбе пользователя):
+  birth_date — кастомное поле профиля (таблица cms_users_fields, тип age,
+  title «Возраст»), значение хранится столбцом в cms_users. model.php:
+  +adultBirthFieldExists() — проверяет наличие записи в users_fields по
+  name='birth_date' (кэш static $adult_birth_field, при ошибке БД — false),
+  +isAdultConfirmed() теперь если поля НЕТ => true (гейт не применяется),
+  иначе — прежняя логика по значению birth_date. Это исключает блокировку
+  всех обычных пользователей на сайтах без этого поля (раньше все они
+  считались бы неподтверждёнными и не могли снять блюр/открыть 18+).
+- Проверено на демо (браузерный e2e, age_album_e2e.js, альбом san4o):
+  (A) поле ЕСТЬ: user2 без birth_date, не-владелец 18+ альбома — grid
+  adult-lock=1, карточки с блюром+18+, клик -> вьюер не открывается + тост;
+  (B) поле УБРАНО (строка users_fields удалена): grid adult-lock=0,
+  клик -> вьюер открывается, img без блюра, тоста нет. После восстановления
+  поля — снова режим (A). Демо возвращено: album10 privacy=public owner=2,
+  поле birth_date на месте, фото 309/311/315 в альбоме 10.
+- ОПУБЛИКОВАНО НА GITHUB 11.10.2026: коммит 7c49d24 (main),
+  тег v1.4.1 (аннотированный), Release "Gallery+ 1.4.1"
+  https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.4.1
+  с ассетами galleryplus.zip и galleryplus_update_1.4.1.zip
+  (release_notes_1.4.1.md в tf\, русская + английская часть).- ИСПРАВЛЕНО И ЗАДЕПЛОЕНО НА ТЕСТ (test.cms-php.ru) 12.10.2026:
+  Жалоба: на admin/controllers нет уведомления о наличии обновления Gallery+.
+  Причина: ядро ICMS не показывает бейджи обновлений для компонентов вне каталога;
+  прежний код писал только невидимое ЛС ({users}_messages) и сжигал notified_version,
+  поэтому на «колокольчике» в админке ничего не появлялось.
+  Решение: стандартные системные уведомления ({users}_notices) через messages.addNotice,
+  автосоздание таблицы galleryplus_updates (ensureUpdatesTable) при файловом обновлении,
+  хук adminpanel_menu (проверка обновления + уведомление на КАЖДОЙ странице админки,
+  регистрируется установщиком), строка LANG_GALLERYPLUS_UPDATE_NOTICE
+  (со ссылкой «Скачать обновление») вместо UPDATE_PM_TEXT.
+  Файлы: model.php, hooks/adminpanel_menu.php, languages ru/en (PHP 7.2 -l без ошибок).
+  На тесте: сброшен notified_version, уведомление реально отправлено (notices_count=1,
+  admin id=1), залитые файлы сверены по SHA256. ВАЖНО: на GitHub архивы 1.4.1
+  пока НЕ содержат этих правок (вопрос пересборки/версии открыт).- ОПУБЛИКОВАНО НА GITHUB 12.10.2026: коммит 283603b (main), тег v1.4.2 (аннотированный),
+  Release "Gallery+ 1.4.2" https://github.com/Kupers/galleryplus-instantcms/releases/tag/v1.4.2
+  с архивами galleryplus.zip (237851 б, SHA256 C8C82ECA8C9EE4E16F0EEA922C450E476AB15E9931A2FB541BE1333BED849AFC) и
+  galleryplus_update_1.4.2.zip (237847 б, SHA256 084D57DC04DADDE1B914D5F0C3BA02375038A16AB2233749E5C69F85A5A8AFF0).
+  Содержимое 1.4.2: хук adminpanel_menu (проверка обновлений на каждой странице админки),
+  уведомления администраторам через системные уведомления ICMS ({users}_notices, addNotice)
+  вместо невидимых ЛС, автосоздание таблицы galleryplus_updates, строка
+  LANG_GALLERYPLUS_UPDATE_NOTICE, manifest ru/en bumped (build=2, date=20261012).
+  На тесте (test.cms-php.ru, установлена 1.4.0): файлы задеплоены ранее, уведомление о 1.4.2
+  отправлено (notices_count=1, admin id=1), старые уведомления о 1.4.1 удалены.
+  Прод amateur.spb.ru (1.4.1) — обновление запланировано позже.- ИСПРАВЛЕНО И ЗАДЕПЛОЕНО 13.10.2026: размытие 18+/платной карточки на странице фото
+  выходило за рамки изображения и частично закрывало хлебные крошки сверху и контент снизу.
+  Причина: .galleryplus-view-image--adult / --paid-blur не имели overflow:hidden, а
+  img.galleryplus-blurred имеет filter: blur(16px) + transform: scale(1.15) —
+  видимый блюр вылезал за контейнер.
+  Решение: overflow: hidden у .galleryplus-view-image--adult и --paid-blur
+  (templates/default/css/galleryplus.css). Проверено измерением в headless Edge на
+  amateur.spb.ru/galleryplus/16843october-1087.html: computedOverflow=hidden, img
+  перекрывал бы контейнер на 72px сверху и снизу — теперь обрезается.
+  Файл задеплоен: prod amateur.spb.ru и test.cms-php.ru; production_time в config
+  обоих сайтов поднят (prod 1791903310, test 1791903563) — статические ассеты
+  перекачиваются. Архивы 1.4.2 пересобраны с фиксом
+  (full SHA256 901EEA7D…, update SHA256 B58AB522…), коммит 6352b74 (main).
+  Релиз v1.4.2 на GitHub пока НЕ публикуем — набрали дополнения.- ДОБАВЛЕНО 13.10.2026: сортировка фото в альбоме (кнопки «Сначала новые» / «Сначала старые»).
+  На странице альбома появился переключатель порядка отображения фото для пользователя:
+  по умолчанию — сначала старые (как было), по клику — сначала новые. Порядок задаётся
+  серверно (orderBy i.id asc/desc) в действии album и в AJAX-подгрузке (load-more),
+  состояние переносится через параметр ?sort=new и сохраняется при бесконечной подгрузке
+  (data-url грида + разделитель ?/& в JS).
+  Файлы: actions/album.php (метод applyAlbumSort, параметр sort в render+loadMore),
+  templates/default/controllers/galleryplus/album.tpl.php (плашка сортировки, grid_url,
+  JS подгрузки), templates/default/css/galleryplus.css (.galleryplus-sortbar/-btn),
+  languages ru/en (LANG_GALLERYPLUS_SORT / _NEW / _OLD).
+  Задеплоено на prod amateur.spb.ru и test.cms-php.ru; production_time поднят
+  (prod 1791912691, test 1791912701). Проверено на живых страницах:
+  prod album/ev.html — default 24 фото по возрастанию (id 614...), ?sort=new — по убыванию
+  (id 1090...), AJAX page=2 сохраняет порядок; test album/kuper.html — 7 фото, оба порядка ок.
+  ВАЖНО: на test пришлось доложить frontend.php 1.4.2 (в 1.4.0 не было метода isAdultLocked,
+  из-за чего страница альбома до этого падала с фаталом) — тестовая площадка была частично
+  на 1.4.0. Архивы 1.4.2 пересобраны с сортировкой: full SHA256 624CB51F…, update 1BFE6DB6…;
+  манифесты build=2 date=20261013 (добавлены пункты changelog о блюре и сортировке);
+  коммит 1f41441 (main). Релиз на GitHub пока не публикуем — копим дополнения.
+  ТЕГ v1.4.2 всё ещё указывает на старый коммит 1f8bc68 — при публикации релиза
+  переставить тег на актуальный коммит main.
+
+ОБНОВЛЕНИЕ 14.10.2026: Gallery+ — секретные ссылки (share-token) на альбомы и отдельные фото.
+Владелец альбома/фото (и админ) со страницы альбома и страницы фото может создать «секретную ссылку»,
+которая открывает доступ по прямой ссылке без пароля и независимо от приватности (public/private/friends/
+users/password/adult). Платные альбомы (paid) share-грантом НЕ обходятся — оплата по-прежнему требуется
+(проверка paid выполняется отдельно от canAccessAlbum).
+Панель управления «Секретная ссылка»: создать, скопировать, отозвать, включить, перевыпустить, удалить,
+список ссылок со статусом; настройки: срок действия (1..30 дней или бессрочно), лимит по числу устройств
+(устройство привязывается автоматически по cookie; =1 — привязка к одному устройству), одноразовый
+просмотр (ссылка закрывается после первого перехода, доступ по текущей сессии сохраняется).
+Реализация: таблицы galleryplus_share_links и galleryplus_share_devices (install.sql + install.php +
+автосоздание в модели ensureShareTables() по паттерну ensureUpdatesTable — работает и при обновлении
+файлов вручную через FTP, без установщика); маршруты /galleryplus/s/{token} и /galleryplus/share;
+actions/share.php (обработка перехода + AJAX-управление, CSRF, доступ только владельцу/админу);
+model.php (методы ссылок, grantShareAccess/hasShareAccess, canAccessAlbum и applyAdultFilter учитывают
+share-грант — доступ без блюра); album.php/view.php ($share_access -> render); шаблоны album.tpl.php и
+view.tpl.php (кнопка «Секретная ссылка» в тулбаре), share_blocked.tpl.php (страница блокировки: истёк срок /
+достигнут лимит устройств); JS templates/default/js/galleryplus.js (модалка + AJAX), CSS
+templates/default/css/galleryplus.css (стили share, light + dark + mobile), языки ru/en
+(LANG_GALLERYPLUS_SHARE_*). Cookie устройства galleryplus_share_device (32 hex, 1 год, path /, HttpOnly).
+Совместимость с PHP 7.2 (хостинг): setcookie классической сигнатурой, $_SERVER вместо request->getServer.
+Синхронизация: test.cms-php.ru; production_time бампант (1791915754 -> 1792003795). На prod (amateur_ru)
+пока НЕ выложено — ждём отдельной команды.
+Проверено на test.cms-php.ru: гость POST /galleryplus/share -> "Нужно войти в аккаунт."; создание ссылки
+(album_id=1, photo_id=0) -> success (url /galleryplus/s/<token>); гость по ссылке -> 200 без login-гейта и
+без блюра; неверный токен -> 404; одноразовая ссылка (single_use=1) -> 2-й переход 404; приватный альбом
+(privacy=private): гость без ссылки -> 404, по ссылке -> 200 без блюра; лимит устройств (max_devices=1) ->
+1-е устройство 200, 2-е устройство -> страница блокировки; удаление ссылок -> {"success":true}; обе таблицы
+автосоздаются при отсутствии. Ассеты (?1792003795) содержат share-код (JS: share_create / "Secret share
+links", CSS: .galleryplus-share-modal).
+Сборка 1.4.2 обновлена: build=3, date=20261014 (добавлены пункты changelog про секретные ссылки, ru/en).
+Пересобраны архивы: galleryplus.zip (full) SHA256 872BDBA334AC41D272B5FB0B1C7A9AF13664D3F9C19BB9EFE8594406C824D5E7;
+galleryplus_update_1.4.2.zip (update: manifests [install]->[update]) SHA256
+0F1C0B545A9F6CA7DA57EC83B3BD32B1A8C886778E3CAFC321AE511BF73BEB99. Предыдущие версии архивов сохранены
+как .b29 (galleryplus.zip.b29, galleryplus_update_1.4.2.zip.b29).
+
+
+ДОПОЛНЕНИЕ 14.10.2026 (build=3): секретные ссылки — предпросмотр в мессенджерах больше не расходует ссылку.
+Проблема: серверы мессенджеров (MAX/VK, Nextcloud, Telegram и др.) сами открывают ссылку для построения
+предпросмотра (OG) и «съедали» единственное устройство и одноразовый просмотр ещё до клика получателя
+(в панели — «Активна · 1 переходов · 1/1 устройств» / «Отозвана · Одноразовая»).
+Решение: авто-запросы (роботы/предпросмотр) НЕ регистрируют устройство, НЕ считают переход и НЕ закрывают
+одноразовую ссылку. Вместо контента им отдаётся страница-прослойка share_preview.tpl.php с OG-тегами
+(og:type/title/description/site_name + <title>/description страницы) и кнопкой «Открыть», ведущей на тот же
+URL с ?open=1. Реальные браузеры (доверенные движки) открывают сразу, как раньше, без прослойки.
+Признаки авто-запроса (actions/share.php::isAutomatedRequest): метод не GET; заголовки Purpose/X-Purpose/
+X-Moz/Sec-Purpose/X-Prefetch; Sec-Fetch-Mode != navigate; Sec-Fetch-Dest != document; Accept без text/html;
+пустой User-Agent; список маркеров (bot, crawler, spider, curl, wget, python, guzzle, okhttp, go-http-client,
+facebookexternalhit, telegram, whatsapp, discord, twitterbot, vk, mail.ru, maxbot, nextcloud, owncloud,
+headless, puppeteer, yandex, googlebot, bingbot и др.); и отсутствие «настоящего» браузерного движка
+(mozilla + chrome/firefox/safari/gecko/edg/opr/...). Кнопка ?open=1 форсирует обычный проход (страховка от
+ложного срабатывания — реальный пользователь всегда может войти).
+Поведение для получателя: клик по ссылке в мессенджере/чате открывает доступ напрямую (in-app браузер =
+обычный UA). Предпросмотр остаётся и выглядит как «Секретная ссылка» + текст + сайт, но без расхода лимита.
+Важно: уже израсходованные ранее ссылки нужно перевыпустить.
+Файлы: system/controllers/galleryplus/actions/share.php (isAutomatedRequest, renderPreview, ?open=1),
+templates/default/controllers/galleryplus/share_preview.tpl.php (новый), языки ru/en
+(LANG_GALLERYPLUS_SHARE_PREVIEW_TITLE/TEXT/OPEN).
+Проверено на test.cms-php.ru (production_time 1792003795 -> 1792012764): бот-запрос (curl, Accept */*) ->
+200 страница-прослойка, opens=0 devices=0; браузерный запрос (Mozilla+Chrome, Accept text/html) -> 303,
+opens=1 devices=1; одноразовая: бот -> active=True opens=0, браузер -> active=False opens=1; ?open=1 ботом ->
+303 (проход). Тест-скрипт: tf\\gp_share_bot.ps1.
+Пересобраны архивы 1.4.2 (build=3, date=20261014): galleryplus.zip (full, 113 записей) SHA256
+CB1DF3591A67B0FB0C5CBBAD063C6A8971EE193D25A0F270D61BDBF72AF71F45; galleryplus_update_1.4.2.zip (update)
+SHA256 4062648DEA17FA4F3551F4BECB2CE063095EB83C5AD4F5F8DABA6851B67550BB. Предыдущие версии сохранены как
+.b30. На prod (amateur_ru) не выложено.
+
+
+ДОПОЛНЕНИЕ 14.10.2026 (build=3): секретные ссылки — фото-предпросмотр в мессенджерах и опция «скрыть предпросмотр».
+1) Определение робота переведено со «списка подстрок» на детект по браузерному движку. Причина: у in-app
+браузера MAX (и части VK) не оказалось знакомых маркеров, зато был «настоящий» движок — ссылка открывалась
+как предпросмотр. Теперь «человек» = UA содержит mozilla + один из движков (chrome/crios/safari/firefox/gecko/
+edg/edgios/edga/opr/opera/trident/msie/yaapp/yabrowser/samsungbrowser/ucbrowser/vivaldi); внутри браузерных UA
+отсекаются headless/phantomjs/puppeteer/playwright/electron/node-fetch/axios/spider/bot/crawler. Списочные
+маркеры vk и mail.ru убраны (давали ложное срабатывание). In-app браузер MAX по прежнему открывает доступ
+напрямую (303), без прослойки.
+2) Предпросмотр снова показывает фото-карточку: страница-прослойка share_preview.tpl.php теперь содержит
+og:image (абсолютный URL обложки альбома/фото через html_image_src + пресет small/big) и twitter:card,
+og:title/og:description/og:site_name и видимую кнопку «Открыть» (fallback). Бот получает карточку и по-прежнему
+НЕ расходует ссылку (opens=0, devices=0, одноразовая не закрывается).
+3) Новая опция при создании ссылки — чекбокс «Скрыть предпросмотр в мессенджерах» (hide_preview): ссылка
+отдаёт прослойку без og:image (без фото). Хранится в новом поле hide_preview у {#}galleryplus_share_links
+(миграция само-лечится: ensureShareTables добавляет колонку через SHOW COLUMNS + @ALTER, установщик install.php/
+install.sql обновлены). В списке ссылок добавляется статус «Без предпросмотра».
+ВАЖНО (фикс регрессии): первая версия миграции вызывала 503 при любой работе с share-ссылками — незаглушённый
+$db->query("ALTER TABLE ...") в ICMS эскалируется в 503. Исправлено на кодбейсный паттерн @$db->query(...).
+Файлы: system/controllers/galleryplus/model.php (ensureShareTables/shared-поля/createShareLink), actions/share.php
+(isAutomatedRequest по движку, renderPreview+absoluteUrl, linkToArray.hide_preview), frontend.php (i18n
+hidePreviewToggle/hidePreviewHint/statusHidePreview), шаблон share_preview.tpl.php (og:image), galleryplus.js
+(чекбокс + статус), galleryplus.css, языки ru/en (SHARE_HIDE_PREVIEW_TOGGLE/HINT, SHARE_STATUS_HIDE_PREVIEW,
+SHARE_PREVIEW_DESC), install.sql/install.php.
+Проверено на test.cms-php.ru (production_time -> 1792014800): бот (TelegramBot-like, Accept */*) -> 200 карточка
+с og:image (image 200 image/webp), opens=0 devices=0; hide_preview=1 -> og:image отсутствует; браузерный и
+in-app MAX UA -> 303, opens=1 devices=1; одноразовая: бот не тратит, браузер закрывает; ?open=1 -> 303.
+Тесты: tf\gp_share_bot.ps1 (TEST 1-4), tf\gp_share_preview.ps1.
+Пересобраны архивы 1.4.2 (build=3, date=20261014): galleryplus.zip (full, 113 записей) SHA256
+030A8FF95E265BAC59F62AAFCD3BC5A6B4730172900FF0BDD3F6782007655B51; galleryplus_update_1.4.2.zip (update)
+SHA256 94779F69F7616DA1677CF291BA211412604C20A6DEF0DDEA6D538435998E3C83. Предыдущие версии сохранены как
+.b31. На prod (amateur_ru) не выложено.
+
+
+ДОПОЛНЕНИЕ 14.10.2026 (build=0): секретные ссылки — фото-предпросмотр в мессенджерах и опция «скрыть предпросмотр».
+1) Определение робота переведено со «списка подстрок» на детект по браузерному движку. Причина: у in-app
+браузера MAX (и части VK) не оказалось знакомых маркеров, зато был «настоящий» движок — ссылка открывалась
+как предпросмотр. Теперь «человек» = UA содержит mozilla + один из движков (chrome/crios/safari/firefox/gecko/
+edg/edgios/edga/opr/opera/trident/msie/yaapp/yabrowser/samsungbrowser/ucbrowser/vivaldi); внутри браузерных UA
+отсекаются headless/phantomjs/puppeteer/playwright/electron/node-fetch/axios/spider/bot/crawler. Списочные
+маркеры vk и mail.ru убраны (давали ложное срабатывание). In-app браузер MAX по прежнему открывает доступ
+напрямую (303), без прослойки.
+2) Предпросмотр снова показывает фото-карточку: страница-прослойка share_preview.tpl.php теперь содержит
+og:image (абсолютный URL обложки альбома/фото через html_image_src + пресет small/big) и twitter:card,
+og:title/og:description/og:site_name и видимую кнопку «Открыть» (fallback). Бот получает карточку и по-прежнему
+НЕ расходует ссылку (opens=0, devices=0, одноразовая не закрывается).
+3) Новая опция при создании ссылки — чекбокс «Скрыть предпросмотр в мессенджерах» (hide_preview): ссылка
+отдаёт прослойку без og:image (без фото). Хранится в новом поле hide_preview у {#}galleryplus_share_links
+(миграция само-лечится: ensureShareTables добавляет колонку через SHOW COLUMNS + @ALTER, установщик install.php/
+install.sql обновлены). В списке ссылок добавляется статус «Без предпросмотра».
+ВАЖНО (фикс регрессии): первая версия миграции вызывала 503 при любой работе с share-ссылками — незаглушённый
+$db->query("ALTER TABLE ...") в ICMS эскалируется в 503. Исправлено на кодбейсный паттерн @$db->query(...).
+Файлы: system/controllers/galleryplus/model.php (ensureShareTables/shared-поля/createShareLink), actions/share.php
+(isAutomatedRequest по движку, renderPreview+absoluteUrl, linkToArray.hide_preview), frontend.php (i18n
+hidePreviewToggle/hidePreviewHint/statusHidePreview), шаблон share_preview.tpl.php (og:image), galleryplus.js
+(чекбокс + статус), galleryplus.css, языки ru/en (SHARE_HIDE_PREVIEW_TOGGLE/HINT, SHARE_STATUS_HIDE_PREVIEW,
+SHARE_PREVIEW_DESC), install.sql/install.php.
+Проверено на test.cms-php.ru (production_time -> 1792014800): бот (TelegramBot-like, Accept */*) -> 200 карточка
+с og:image (image 200 image/webp), opens=0 devices=0; hide_preview=1 -> og:image отсутствует; браузерный и
+in-app MAX UA -> 303, opens=1 devices=1; одноразовая: бот не тратит, браузер закрывает; ?open=1 -> 303.
+Тесты: tf\gp_share_bot.ps1 (TEST 1-4), tf\gp_share_preview.ps1.
+Пересобраны архивы 1\.5\.0 (build=0, date=20261014): galleryplus.zip (full, 113 записей) SHA256
+030A8FF95E265BAC59F62AAFCD3BC5A6B4730172900FF0BDD3F6782007655B51; galleryplus_update_1\.5\.0.zip (update)
+SHA256 94779F69F7616DA1677CF291BA211412604C20A6DEF0DDEA6D538435998E3C83. Предыдущие версии сохранены как
+.b31. На prod (amateur_ru) не выложено.
