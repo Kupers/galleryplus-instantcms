@@ -15,8 +15,8 @@ class onGalleryplusTagsSearchSubjects extends cmsAction {
         $subjects = array_unique($targets[$this->name]);
 
         $labels = [
-            'album' => LANG_GALLERYPLUS_ALBUMS ?? 'Albums',
-            'photo' => LANG_GALLERYPLUS_TITLE ?? 'Gallery',
+            'album' => (defined('LANG_GALLERYPLUS_ALBUMS') ? LANG_GALLERYPLUS_ALBUMS : 'Albums'),
+            'photo' => (defined('LANG_GALLERYPLUS_TITLE') ? LANG_GALLERYPLUS_TITLE : 'Gallery'),
         ];
 
         foreach ($subjects as $subject) {

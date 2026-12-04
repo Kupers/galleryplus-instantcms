@@ -10,7 +10,7 @@ $this->addTplCSS('controllers/galleryplus/styles');
     <ul class="galleryplus-widget-categories-list">
         <li class="galleryplus-widget-category-item">
             <a href="<?php echo href_to('galleryplus') . ($current_mode ? '?mode=' . urlencode($current_mode) : ''); ?>" class="galleryplus-widget-category-link<?php echo empty($current_category) ? ' active' : ''; ?>">
-                <span class="galleryplus-widget-category-title"><?php echo LANG_GALLERYPLUS_ALL_CATEGORIES ?? 'All categories'; ?></span>
+                <span class="galleryplus-widget-category-title"><?php echo (defined('LANG_GALLERYPLUS_ALL_CATEGORIES') ? LANG_GALLERYPLUS_ALL_CATEGORIES : 'All categories'); ?></span>
             </a>
         </li>
         <?php foreach ($categories as $cat): ?>

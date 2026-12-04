@@ -1,13 +1,13 @@
 <?php
     $this->addTplCSSName('galleryplus');
     $this->addTplJSName('galleryplus');
-    $this->setPageTitle(LANG_GALLERYPLUS_UPLOAD ?? 'Upload');
-    $this->addBreadcrumb(LANG_GALLERYPLUS_TITLE ?? 'Gallery', href_to('galleryplus'));
-    $this->addBreadcrumb(LANG_GALLERYPLUS_UPLOAD ?? 'Upload');
+    $this->setPageTitle((defined('LANG_GALLERYPLUS_UPLOAD') ? LANG_GALLERYPLUS_UPLOAD : 'Upload'));
+    $this->addBreadcrumb((defined('LANG_GALLERYPLUS_TITLE') ? LANG_GALLERYPLUS_TITLE : 'Gallery'), href_to('galleryplus'));
+    $this->addBreadcrumb((defined('LANG_GALLERYPLUS_UPLOAD') ? LANG_GALLERYPLUS_UPLOAD : 'Upload'));
 ?>
 <div class="galleryplus-upload">
     <div class="galleryplus-upload-header">
-        <h1><?php echo LANG_GALLERYPLUS_UPLOAD ?? 'Upload images'; ?></h1>
+        <h1><?php echo (defined('LANG_GALLERYPLUS_UPLOAD') ? LANG_GALLERYPLUS_UPLOAD : 'Upload images'); ?></h1>
     </div>
 
     <?php if (!empty($add_price) && $add_price > 0) { ?>
@@ -22,7 +22,7 @@
                 <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
         </div>
-        <p class="galleryplus-upload-text"><?php echo LANG_GALLERYPLUS_DROP_HERE ?? 'Drag & drop images here or click to browse'; ?></p>
+        <p class="galleryplus-upload-text"><?php echo (defined('LANG_GALLERYPLUS_DROP_HERE') ? LANG_GALLERYPLUS_DROP_HERE : 'Drag & drop images here or click to browse'); ?></p>
         <p class="galleryplus-upload-hint">
     JPG, PNG, GIF, WebP
     <?php if (!empty($options['max_file_size'])) { ?>
@@ -41,41 +41,41 @@
 
     <form action="<?php echo href_to('galleryplus', 'save'); ?>" method="post" id="galleryplus-upload-form" autocomplete="off">
         <div class="galleryplus-upload-album-select"<?php echo !empty($album_id) ? ' style="display:none"' : ''; ?>>
-            <label><?php echo LANG_GALLERYPLUS_ALBUM ?? 'Album'; ?>:</label>
+            <label><?php echo (defined('LANG_GALLERYPLUS_ALBUM') ? LANG_GALLERYPLUS_ALBUM : 'Album'); ?>:</label>
             <div class="galleryplus-album-search-wrap">
                 <span class="galleryplus-album-search-icon" aria-hidden="true"><?php echo string_replace_svg_icons('{solid%search}'); ?></span>
                 <input type="text" id="galleryplus-album-search" class="form-control" autocomplete="nope" placeholder="<?php echo defined('LANG_GALLERYPLUS_ALBUM_SEARCH_PLACEHOLDER') ? LANG_GALLERYPLUS_ALBUM_SEARCH_PLACEHOLDER : 'Type album name...'; ?>">
                 <input type="hidden" name="album_id" id="galleryplus-album-id" value="<?php echo (int)$album_id; ?>">
                 <div class="galleryplus-album-dropdown" id="galleryplus-album-dropdown"></div>
             </div>
-            <button type="button" id="galleryplus-new-album-btn" class="btn btn-secondary"><?php echo LANG_GALLERYPLUS_NEW_ALBUM ?? '+ New album'; ?></button>
+            <button type="button" id="galleryplus-new-album-btn" class="btn btn-secondary"><?php echo (defined('LANG_GALLERYPLUS_NEW_ALBUM') ? LANG_GALLERYPLUS_NEW_ALBUM : '+ New album'); ?></button>
         </div>
 
 
 
         <div id="galleryplus-selected-album" class="galleryplus-selected-album" style="display:none">
             <div class="galleryplus-selected-album-info" id="galleryplus-selected-album-info"></div>
-            <button type="button" id="galleryplus-album-edit-btn" class="btn btn-secondary btn-sm galleryplus-album-edit-btn" style="display:none"><?php echo LANG_GALLERYPLUS_ALBUM_EDIT ?? 'Edit album'; ?></button>
+            <button type="button" id="galleryplus-album-edit-btn" class="btn btn-secondary btn-sm galleryplus-album-edit-btn" style="display:none"><?php echo (defined('LANG_GALLERYPLUS_ALBUM_EDIT') ? LANG_GALLERYPLUS_ALBUM_EDIT : 'Edit album'); ?></button>
             <div class="galleryplus-album-upload-settings" id="galleryplus-album-settings">
                 <div class="galleryplus-settings-section">
-                    <label class="galleryplus-settings-label"><?php echo LANG_GALLERYPLUS_ALBUM_TITLE ?? 'Album name'; ?></label>
+                    <label class="galleryplus-settings-label"><?php echo (defined('LANG_GALLERYPLUS_ALBUM_TITLE') ? LANG_GALLERYPLUS_ALBUM_TITLE : 'Album name'); ?></label>
                     <input type="text" id="album-settings-title" class="form-control" value="">
                 </div>
                 <div class="galleryplus-settings-section">
-                    <label class="galleryplus-settings-label"><?php echo LANG_GALLERYPLUS_ALBUM_DESC ?? 'Album description'; ?></label>
+                    <label class="galleryplus-settings-label"><?php echo (defined('LANG_GALLERYPLUS_ALBUM_DESC') ? LANG_GALLERYPLUS_ALBUM_DESC : 'Album description'); ?></label>
                     <textarea id="album-settings-content" class="form-control" rows="3"></textarea>
                 </div>
                 <?php if (!empty($use_album_tags)) { ?>
                 <div class="galleryplus-settings-section">
                     <label class="galleryplus-settings-label"><?php echo LANG_TAGS; ?></label>
-                    <input type="text" id="album-settings-tags" class="form-control" placeholder="<?php echo LANG_GALLERYPLUS_TAGS_HINT ?? 'Keywords, comma separated'; ?>">
+                    <input type="text" id="album-settings-tags" class="form-control" placeholder="<?php echo (defined('LANG_GALLERYPLUS_TAGS_HINT') ? LANG_GALLERYPLUS_TAGS_HINT : 'Keywords, comma separated'); ?>">
                 </div>
                 <?php } ?>
                 <?php if (!empty($categories)) { ?>
                 <div class="galleryplus-settings-section">
-                    <label class="galleryplus-settings-label"><?php echo LANG_GALLERYPLUS_CATEGORY ?? 'Category'; ?></label>
+                    <label class="galleryplus-settings-label"><?php echo (defined('LANG_GALLERYPLUS_CATEGORY') ? LANG_GALLERYPLUS_CATEGORY : 'Category'); ?></label>
                     <select id="settings-category" class="form-control">
-                        <option value="0"><?php echo LANG_GALLERYPLUS_NO_CATEGORY ?? 'No category'; ?></option>
+                        <option value="0"><?php echo (defined('LANG_GALLERYPLUS_NO_CATEGORY') ? LANG_GALLERYPLUS_NO_CATEGORY : 'No category'); ?></option>
                         <?php foreach ($categories as $cat) { ?>
                             <option value="<?php echo $cat['id']; ?>"><?php html($cat['title']); ?></option>
                         <?php } ?>
@@ -83,41 +83,41 @@
                 </div>
                 <?php } ?>
                 <div class="galleryplus-settings-section">
-                    <label class="galleryplus-settings-label"><?php echo LANG_GALLERYPLUS_ALBUM_PRIVACY ?? 'Privacy'; ?></label>
+                    <label class="galleryplus-settings-label"><?php echo (defined('LANG_GALLERYPLUS_ALBUM_PRIVACY') ? LANG_GALLERYPLUS_ALBUM_PRIVACY : 'Privacy'); ?></label>
                     <div class="galleryplus-privacy-options">
                         <div class="custom-control custom-radio">
                             <input type="radio" id="priv-public" name="settings-privacy" value="public" class="custom-control-input" checked>
-                            <label class="custom-control-label" for="priv-public"><strong><?php echo LANG_GALLERYPLUS_PRIVACY_PUBLIC ?? 'Public'; ?></strong></label>
+                            <label class="custom-control-label" for="priv-public"><strong><?php echo (defined('LANG_GALLERYPLUS_PRIVACY_PUBLIC') ? LANG_GALLERYPLUS_PRIVACY_PUBLIC : 'Public'); ?></strong></label>
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="priv-private" name="settings-privacy" value="private" class="custom-control-input">
-                            <label class="custom-control-label" for="priv-private"><strong><?php echo LANG_GALLERYPLUS_PRIVACY_PRIVATE ?? 'Only me'; ?></strong></label>
+                            <label class="custom-control-label" for="priv-private"><strong><?php echo (defined('LANG_GALLERYPLUS_PRIVACY_PRIVATE') ? LANG_GALLERYPLUS_PRIVACY_PRIVATE : 'Only me'); ?></strong></label>
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="priv-friends" name="settings-privacy" value="friends" class="custom-control-input">
-                            <label class="custom-control-label" for="priv-friends"><strong><?php echo LANG_GALLERYPLUS_PRIVACY_FRIENDS ?? 'Friends'; ?></strong></label>
+                            <label class="custom-control-label" for="priv-friends"><strong><?php echo (defined('LANG_GALLERYPLUS_PRIVACY_FRIENDS') ? LANG_GALLERYPLUS_PRIVACY_FRIENDS : 'Friends'); ?></strong></label>
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="priv-users" name="settings-privacy" value="users" class="custom-control-input">
-                            <label class="custom-control-label" for="priv-users"><strong><?php echo LANG_GALLERYPLUS_PRIVACY_USERS ?? 'Selected users'; ?></strong></label>
+                            <label class="custom-control-label" for="priv-users"><strong><?php echo (defined('LANG_GALLERYPLUS_PRIVACY_USERS') ? LANG_GALLERYPLUS_PRIVACY_USERS : 'Selected users'); ?></strong></label>
                         </div>
                         <div class="galleryplus-privacy-sub-input" id="priv-users-input" style="display:none">
-                            <input type="text" id="settings-privacy-users" class="form-control" placeholder="<?php echo LANG_GALLERYPLUS_PRIVACY_USERS_PLACEHOLDER ?? 'Enter usernames, comma separated'; ?>">
+                            <input type="text" id="settings-privacy-users" class="form-control" placeholder="<?php echo (defined('LANG_GALLERYPLUS_PRIVACY_USERS_PLACEHOLDER') ? LANG_GALLERYPLUS_PRIVACY_USERS_PLACEHOLDER : 'Enter usernames, comma separated'); ?>">
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="priv-password" name="settings-privacy" value="password" class="custom-control-input">
-                            <label class="custom-control-label" for="priv-password"><strong><?php echo LANG_GALLERYPLUS_PRIVACY_PASSWORD ?? 'Password'; ?></strong></label>
+                            <label class="custom-control-label" for="priv-password"><strong><?php echo (defined('LANG_GALLERYPLUS_PRIVACY_PASSWORD') ? LANG_GALLERYPLUS_PRIVACY_PASSWORD : 'Password'); ?></strong></label>
                         </div>
                         <div class="galleryplus-privacy-sub-input" id="priv-password-input" style="display:none">
-                            <input type="password" id="settings-password" class="form-control" placeholder="<?php echo LANG_GALLERYPLUS_PRIVACY_PASSWORD_PLACEHOLDER ?? 'Enter password'; ?>">
+                            <input type="password" id="settings-password" class="form-control" placeholder="<?php echo (defined('LANG_GALLERYPLUS_PRIVACY_PASSWORD_PLACEHOLDER') ? LANG_GALLERYPLUS_PRIVACY_PASSWORD_PLACEHOLDER : 'Enter password'); ?>">
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="priv-adult" name="settings-privacy" value="adult" class="custom-control-input">
-                            <label class="custom-control-label" for="priv-adult"><strong><?php echo LANG_GALLERYPLUS_PRIVACY_ADULT ?? '18+'; ?></strong></label>
+                            <label class="custom-control-label" for="priv-adult"><strong><?php echo (defined('LANG_GALLERYPLUS_PRIVACY_ADULT') ? LANG_GALLERYPLUS_PRIVACY_ADULT : '18+'); ?></strong></label>
                         </div>
                         <div class="custom-control custom-radio">
                             <input type="radio" id="priv-paid" name="settings-privacy" value="paid" class="custom-control-input">
-                            <label class="custom-control-label" for="priv-paid"><strong><?php echo LANG_GALLERYPLUS_PRIVACY_PAID ?? 'Платный'; ?></strong></label>
+                            <label class="custom-control-label" for="priv-paid"><strong><?php echo (defined('LANG_GALLERYPLUS_PRIVACY_PAID') ? LANG_GALLERYPLUS_PRIVACY_PAID : 'Платный'); ?></strong></label>
                         </div>
                         <?php if (!empty($allow_user_price)) { ?>
                         <div class="galleryplus-privacy-sub-input" id="priv-price-input" style="display:none">
@@ -131,8 +131,8 @@
                     <div class="custom-control custom-checkbox">
                         <input type="checkbox" id="settings-allow-upload" value="1" class="custom-control-input">
                         <label class="custom-control-label" for="settings-allow-upload">
-                            <strong><?php echo LANG_GALLERYPLUS_ALBUM_ALLOW_UPLOAD ?? 'Allow others to upload'; ?></strong>
-                            <br><small class="text-muted"><?php echo LANG_GALLERYPLUS_ALBUM_ALLOW_UPLOAD_HINT ?? 'Other users can upload photos to this album'; ?></small>
+                            <strong><?php echo (defined('LANG_GALLERYPLUS_ALBUM_ALLOW_UPLOAD') ? LANG_GALLERYPLUS_ALBUM_ALLOW_UPLOAD : 'Allow others to upload'); ?></strong>
+                            <br><small class="text-muted"><?php echo (defined('LANG_GALLERYPLUS_ALBUM_ALLOW_UPLOAD_HINT') ? LANG_GALLERYPLUS_ALBUM_ALLOW_UPLOAD_HINT : 'Other users can upload photos to this album'); ?></small>
                         </label>
                     </div>
                 </div>
@@ -260,7 +260,7 @@
             info += ' <span class="galleryplus-selected-album-owner">— ' + htmlspecialchars(label.replace(title + ' — ', '')) + '</span>';
         }
         if (!isNew) {
-            info = '<div class="galleryplus-selected-album-addto"><?php echo LANG_GALLERYPLUS_ALBUM ?? 'Album'; ?>: ' + info + '</div>';
+            info = '<div class="galleryplus-selected-album-addto"><?php echo (defined('LANG_GALLERYPLUS_ALBUM') ? LANG_GALLERYPLUS_ALBUM : 'Album'); ?>: ' + info + '</div>';
         }
         selectedAlbumInfo.innerHTML = info;
         selectedAlbumDiv.style.display = 'block';
@@ -354,7 +354,7 @@
         var title = settingsTitle.value.trim();
         if (!title) { return; }
 
-        settingsStatus.textContent = '<?php echo LANG_GALLERYPLUS_LOADING ?? 'Loading...'; ?>';
+        settingsStatus.textContent = '<?php echo (defined('LANG_GALLERYPLUS_LOADING') ? LANG_GALLERYPLUS_LOADING : 'Loading...'); ?>';
         settingsStatus.className = 'galleryplus-settings-status';
 
         var data = new FormData();
@@ -397,7 +397,7 @@
                         settingsStatus.className = 'galleryplus-settings-status error';
                         return;
                     }
-                    settingsStatus.textContent = '<?php echo LANG_GALLERYPLUS_ALBUM_SAVED ?? 'Album saved'; ?>';
+                    settingsStatus.textContent = '<?php echo (defined('LANG_GALLERYPLUS_ALBUM_SAVED') ? LANG_GALLERYPLUS_ALBUM_SAVED : 'Album saved'); ?>';
                     settingsStatus.className = 'galleryplus-settings-status success';
                     if (activeAlbum.isNew) {
                         activeAlbum.id = parseInt(r.id);
@@ -409,7 +409,7 @@
                     } else {
                         activeAlbum.title = r.title || settingsTitle.value;
                     }
-                    selectedAlbumInfo.innerHTML = '<div class="galleryplus-selected-album-addto"><?php echo LANG_GALLERYPLUS_ALBUM ?? 'Album'; ?>: <strong>' + htmlspecialchars(activeAlbum.title) + '</strong></div>';
+                    selectedAlbumInfo.innerHTML = '<div class="galleryplus-selected-album-addto"><?php echo (defined('LANG_GALLERYPLUS_ALBUM') ? LANG_GALLERYPLUS_ALBUM : 'Album'); ?>: <strong>' + htmlspecialchars(activeAlbum.title) + '</strong></div>';
                     albumSettings.style.display = 'none';
                     if (albumEditBtn) { albumEditBtn.style.display = 'inline-block'; }
                 } catch(e) {
@@ -483,12 +483,12 @@
         var item = document.createElement('div');
         item.className = 'galleryplus-upload-item';
         var photoTagId = 'galleryplus-photo-tags-' + Date.now();
-        var tagsField = <?php echo !empty($use_photo_tags) ? 'true' : 'false'; ?> ? '<input type="text" id="' + photoTagId + '" class="galleryplus-upload-item-tags" placeholder="' + (<?php echo json_encode(LANG_GALLERYPLUS_TAGS_HINT ?? 'Tags'); ?>) + '">' : '';
+        var tagsField = <?php echo !empty($use_photo_tags) ? 'true' : 'false'; ?> ? '<input type="text" id="' + photoTagId + '" class="galleryplus-upload-item-tags" placeholder="' + (<?php echo json_encode((defined('LANG_GALLERYPLUS_TAGS_HINT') ? LANG_GALLERYPLUS_TAGS_HINT : 'Tags')); ?>) + '">' : '';
         var tagsFieldInit = <?php echo !empty($use_photo_tags) ? 'true' : 'false'; ?>;
         item.innerHTML = '<div class="galleryplus-upload-item-preview"><div class="galleryplus-upload-item-spinner"></div></div>'
             + '<div class="galleryplus-upload-item-info">'
             + '<div class="galleryplus-upload-item-title-hint">' + (<?php echo json_encode(defined('LANG_GALLERYPLUS_PHOTO_TITLE_HINT') ? constant('LANG_GALLERYPLUS_PHOTO_TITLE_HINT') : 'Вы можете изменить название фото', JSON_UNESCAPED_UNICODE); ?>) + '</div>'
-            + '<input type="text" name="title[' + Date.now() + ']" class="galleryplus-upload-item-title" placeholder="' + (<?php echo json_encode(LANG_GALLERYPLUS_PHOTO_TITLE ?? 'Photo title'); ?>) + '" value="' + htmlspecialchars(autoTitle) + '">'
+            + '<input type="text" name="title[' + Date.now() + ']" class="galleryplus-upload-item-title" placeholder="' + (<?php echo json_encode((defined('LANG_GALLERYPLUS_PHOTO_TITLE') ? LANG_GALLERYPLUS_PHOTO_TITLE : 'Photo title')); ?>) + '" value="' + htmlspecialchars(autoTitle) + '">'
             + tagsField
             + '<div class="galleryplus-upload-item-error"></div>'
             + '<div class="galleryplus-upload-item-notice" style="display:none"></div>'
@@ -544,7 +544,7 @@
                         if (r.pending) {
                             var notice = item.querySelector('.galleryplus-upload-item-notice');
                             notice.style.display = 'block';
-                            notice.textContent = <?php echo json_encode(LANG_GALLERYPLUS_PENDING_NOTICE ?? 'Photo will be published after moderation'); ?>;
+                            notice.textContent = <?php echo json_encode((defined('LANG_GALLERYPLUS_PENDING_NOTICE') ? LANG_GALLERYPLUS_PENDING_NOTICE : 'Photo will be published after moderation')); ?>;
                         }
                         return;
                     }

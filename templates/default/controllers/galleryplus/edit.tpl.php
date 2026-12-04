@@ -6,18 +6,18 @@
 
     $exif = is_array($photo['exif'] ?? null) ? $photo['exif'] : [];
     $exif_labels = [
-        'Camera'               => LANG_GALLERYPLUS_EXIF_CAMERA ?? 'Камера',
-        'ISOSpeedRatings'      => LANG_GALLERYPLUS_EXIF_ISO ?? 'ISO',
-        'FNumber'              => LANG_GALLERYPLUS_EXIF_APERTURE ?? 'Диафрагма',
-        'ExposureTime'         => LANG_GALLERYPLUS_EXIF_EXPOSURE ?? 'Выдержка',
-        'FocalLengthIn35mmFilm'=> LANG_GALLERYPLUS_EXIF_FOCAL ?? 'Фокусное расстояние',
-        'DateTimeOriginal'     => LANG_GALLERYPLUS_EXIF_DATE ?? 'Дата съёмки',
-        'Orientation'          => LANG_GALLERYPLUS_EXIF_ORIENTATION ?? 'Ориентация',
+        'Camera'               => (defined('LANG_GALLERYPLUS_EXIF_CAMERA') ? LANG_GALLERYPLUS_EXIF_CAMERA : 'Камера'),
+        'ISOSpeedRatings'      => (defined('LANG_GALLERYPLUS_EXIF_ISO') ? LANG_GALLERYPLUS_EXIF_ISO : 'ISO'),
+        'FNumber'              => (defined('LANG_GALLERYPLUS_EXIF_APERTURE') ? LANG_GALLERYPLUS_EXIF_APERTURE : 'Диафрагма'),
+        'ExposureTime'         => (defined('LANG_GALLERYPLUS_EXIF_EXPOSURE') ? LANG_GALLERYPLUS_EXIF_EXPOSURE : 'Выдержка'),
+        'FocalLengthIn35mmFilm'=> (defined('LANG_GALLERYPLUS_EXIF_FOCAL') ? LANG_GALLERYPLUS_EXIF_FOCAL : 'Фокусное расстояние'),
+        'DateTimeOriginal'     => (defined('LANG_GALLERYPLUS_EXIF_DATE') ? LANG_GALLERYPLUS_EXIF_DATE : 'Дата съёмки'),
+        'Orientation'          => (defined('LANG_GALLERYPLUS_EXIF_ORIENTATION') ? LANG_GALLERYPLUS_EXIF_ORIENTATION : 'Ориентация'),
         'Software'             => 'ПО',
         'Flash'                => 'Вспышка',
         'ExposureBiasValue'    => 'Коррекция экспозиции',
-        'Make'                 => LANG_GALLERYPLUS_EXIF_CAMERA ?? 'Камера',
-        'Model'                => LANG_GALLERYPLUS_EXIF_CAMERA ?? 'Камера',
+        'Make'                 => (defined('LANG_GALLERYPLUS_EXIF_CAMERA') ? LANG_GALLERYPLUS_EXIF_CAMERA : 'Камера'),
+        'Model'                => (defined('LANG_GALLERYPLUS_EXIF_CAMERA') ? LANG_GALLERYPLUS_EXIF_CAMERA : 'Камера'),
     ];
 
     $gps_lat = null;
@@ -79,10 +79,10 @@
         <?php if (!empty($exif)) { ?>
             <div class="galleryplus-edit-exif-section">
                 <div class="galleryplus-edit-exif-header">
-                    <h3><?php echo LANG_GALLERYPLUS_TAB_EXIF ?? 'EXIF'; ?></h3>
+                    <h3><?php echo (defined('LANG_GALLERYPLUS_TAB_EXIF') ? LANG_GALLERYPLUS_TAB_EXIF : 'EXIF'); ?></h3>
                     <label class="galleryplus-edit-exif-toggle">
                         <input type="checkbox" name="exif_delete" value="1" id="galleryplus-exif-delete">
-                        <?php echo LANG_GALLERYPLUS_DELETE_EXIF ?? 'Удалить EXIF'; ?>
+                        <?php echo (defined('LANG_GALLERYPLUS_DELETE_EXIF') ? LANG_GALLERYPLUS_DELETE_EXIF : 'Удалить EXIF'); ?>
                     </label>
                 </div>
                 <div class="galleryplus-edit-exif-fields" id="galleryplus-exif-fields">
@@ -101,14 +101,14 @@
         <?php } ?>
 
         <div class="galleryplus-edit-map-section">
-            <h4><?php echo LANG_GALLERYPLUS_EXIF_LOCATION ?? 'Расположение'; ?></h4>
+            <h4><?php echo (defined('LANG_GALLERYPLUS_EXIF_LOCATION') ? LANG_GALLERYPLUS_EXIF_LOCATION : 'Расположение'); ?></h4>
             <div class="galleryplus-edit-map-coords">
                 <div class="galleryplus-edit-field galleryplus-edit-field--exif">
-                    <label for="galleryplus-edit-lat"><?php echo LANG_GALLERYPLUS_EXIF_GPS_LAT ?? 'Широта'; ?></label>
+                    <label for="galleryplus-edit-lat"><?php echo (defined('LANG_GALLERYPLUS_EXIF_GPS_LAT') ? LANG_GALLERYPLUS_EXIF_GPS_LAT : 'Широта'); ?></label>
                     <input type="text" id="galleryplus-edit-lat" name="exif[GPSLatitude]" class="form-control" value="<?php echo $gps_lat !== null ? $gps_lat : ''; ?>">
                 </div>
                 <div class="galleryplus-edit-field galleryplus-edit-field--exif">
-                    <label for="galleryplus-edit-lon"><?php echo LANG_GALLERYPLUS_EXIF_GPS_LON ?? 'Долгота'; ?></label>
+                    <label for="galleryplus-edit-lon"><?php echo (defined('LANG_GALLERYPLUS_EXIF_GPS_LON') ? LANG_GALLERYPLUS_EXIF_GPS_LON : 'Долгота'); ?></label>
                     <input type="text" id="galleryplus-edit-lon" name="exif[GPSLongitude]" class="form-control" value="<?php echo $gps_lon !== null ? $gps_lon : ''; ?>">
                 </div>
             </div>

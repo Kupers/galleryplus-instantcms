@@ -40,7 +40,7 @@ $this->addTplCSSName('galleryplus');
         var popupContent = '<a href="' + p.url + '" class="galleryplus-map-popup-link">'
             + '<img src="' + p.thumb + '" alt="' + p.title.replace(/"/g, '&quot;') + '" class="galleryplus-map-popup-thumb">'
             + (p.description ? '<span class="galleryplus-map-popup-desc">' + p.description + '</span>' : '')
-            + '<span class="galleryplus-map-popup-more"><?php echo LANG_GALLERYPLUS_MAP_MORE ?? 'Подробнее'; ?> &rarr;</span>'
+            + '<span class="galleryplus-map-popup-more"><?php echo (defined('LANG_GALLERYPLUS_MAP_MORE') ? LANG_GALLERYPLUS_MAP_MORE : 'Подробнее'); ?> &rarr;</span>'
             + '</a>';
         var marker = L.marker([p.lat, p.lon], {
             icon: L.divIcon({

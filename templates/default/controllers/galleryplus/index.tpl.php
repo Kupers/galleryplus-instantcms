@@ -6,11 +6,11 @@
     $categories = $categories ?? [];
     $use_categories = $use_categories ?? false;
     if ($current_category) {
-        $this->setPageTitle($current_category['title'] . ' — ' . (LANG_GALLERYPLUS_TITLE ?? 'Gallery'));
+        $this->setPageTitle($current_category['title'] . ' — ' . ((defined('LANG_GALLERYPLUS_TITLE') ? LANG_GALLERYPLUS_TITLE : 'Gallery')));
         $this->setPageDescription($current_category['description'] ?: $current_category['title']);
     } else {
-        $this->setPageTitle($mode === 'albums' ? (LANG_GALLERYPLUS_ALBUMS ?? 'Albums') : (LANG_GALLERYPLUS_TITLE ?? 'Gallery'));
-        $this->setPageDescription(LANG_GALLERYPLUS_DESC ?? 'Explore all images');
+        $this->setPageTitle($mode === 'albums' ? ((defined('LANG_GALLERYPLUS_ALBUMS') ? LANG_GALLERYPLUS_ALBUMS : 'Albums')) : ((defined('LANG_GALLERYPLUS_TITLE') ? LANG_GALLERYPLUS_TITLE : 'Gallery')));
+        $this->setPageDescription((defined('LANG_GALLERYPLUS_DESC') ? LANG_GALLERYPLUS_DESC : 'Explore all images'));
     }
     $explore = $explore ?? 'recent';
     $mode = $mode ?? 'albums';
@@ -22,22 +22,22 @@
 <div class="galleryplus">
     <?php if ($use_categories && $current_category) { ?>
         <div class="galleryplus-breadcrumbs">
-            <a href="<?php echo href_to('galleryplus'); ?>"><?php echo LANG_GALLERYPLUS_TITLE ?? 'Gallery'; ?></a>
+            <a href="<?php echo href_to('galleryplus'); ?>"><?php echo (defined('LANG_GALLERYPLUS_TITLE') ? LANG_GALLERYPLUS_TITLE : 'Gallery'); ?></a>
             <span class="galleryplus-breadcrumbs-sep">&raquo;</span>
             <span><?php html($current_category['title']); ?></span>
         </div>
     <?php } ?>
 
     <div class="galleryplus-header">
-        <h1 class="galleryplus-title"><?php echo $current_category ? htmlspecialchars($current_category['title']) : ($is_albums ? (LANG_GALLERYPLUS_ALBUMS ?? 'Albums') : (LANG_GALLERYPLUS_TITLE ?? 'Gallery')); ?></h1>
+        <h1 class="galleryplus-title"><?php echo $current_category ? htmlspecialchars($current_category['title']) : ($is_albums ? ((defined('LANG_GALLERYPLUS_ALBUMS') ? LANG_GALLERYPLUS_ALBUMS : 'Albums')) : ((defined('LANG_GALLERYPLUS_TITLE') ? LANG_GALLERYPLUS_TITLE : 'Gallery'))); ?></h1>
 
         <div class="galleryplus-toolbar">
             <div class="galleryplus-tabs">
                 <?php if (!$is_albums) { ?>
-                    <a href="<?php echo href_to('galleryplus'); ?>" class="galleryplus-tab<?php echo $explore === 'recent' ? ' active' : ''; ?>"><?php echo LANG_GALLERYPLUS_RECENT ?? 'New'; ?></a>
-                    <a href="<?php echo href_to('galleryplus', 'explore', ['popular']); ?>" class="galleryplus-tab<?php echo $explore === 'popular' ? ' active' : ''; ?>"><?php echo LANG_GALLERYPLUS_POPULAR ?? 'Popular'; ?></a>
-                    <a href="<?php echo href_to('galleryplus', 'explore', ['trending']); ?>" class="galleryplus-tab<?php echo $explore === 'trending' ? ' active' : ''; ?>"><?php echo LANG_GALLERYPLUS_TRENDING ?? 'Trending'; ?></a>
-                    <a href="<?php echo href_to('galleryplus', 'explore', ['liked']); ?>" class="galleryplus-tab<?php echo $explore === 'liked' ? ' active' : ''; ?>">&#10084;<span class="galleryplus-tab-label"> <?php echo LANG_GALLERYPLUS_LIKED ?? 'Liked'; ?></span></a>
+                    <a href="<?php echo href_to('galleryplus'); ?>" class="galleryplus-tab<?php echo $explore === 'recent' ? ' active' : ''; ?>"><?php echo (defined('LANG_GALLERYPLUS_RECENT') ? LANG_GALLERYPLUS_RECENT : 'New'); ?></a>
+                    <a href="<?php echo href_to('galleryplus', 'explore', ['popular']); ?>" class="galleryplus-tab<?php echo $explore === 'popular' ? ' active' : ''; ?>"><?php echo (defined('LANG_GALLERYPLUS_POPULAR') ? LANG_GALLERYPLUS_POPULAR : 'Popular'); ?></a>
+                    <a href="<?php echo href_to('galleryplus', 'explore', ['trending']); ?>" class="galleryplus-tab<?php echo $explore === 'trending' ? ' active' : ''; ?>"><?php echo (defined('LANG_GALLERYPLUS_TRENDING') ? LANG_GALLERYPLUS_TRENDING : 'Trending'); ?></a>
+                    <a href="<?php echo href_to('galleryplus', 'explore', ['liked']); ?>" class="galleryplus-tab<?php echo $explore === 'liked' ? ' active' : ''; ?>">&#10084;<span class="galleryplus-tab-label"> <?php echo (defined('LANG_GALLERYPLUS_LIKED') ? LANG_GALLERYPLUS_LIKED : 'Liked'); ?></span></a>
                 <?php } ?>
             </div>
             <div class="galleryplus-toolbar-right">
@@ -45,9 +45,9 @@
                     <a href="<?php echo href_to('galleryplus', 'upload'); ?>" class="galleryplus-btn galleryplus-upload-btn">+ <?php echo defined('LANG_GALLERYPLUS_UPLOAD') ? LANG_GALLERYPLUS_UPLOAD : 'Upload'; ?></a>
                 <?php } ?>
                 <?php $cat_param = $current_category ? '&category=' . urlencode($current_category['slug']) : ''; ?>
-                <a href="<?php echo href_to('galleryplus') . '?mode=albums' . $cat_param; ?>" class="galleryplus-btn <?php echo $is_albums ? 'active' : ''; ?>" title="<?php echo LANG_GALLERYPLUS_ALBUMS ?? 'Albums'; ?>">&#9776;</a>
-                <a href="<?php echo href_to('galleryplus') . '?mode=infinite' . $cat_param; ?>" class="galleryplus-btn <?php echo $is_infinite ? 'active' : ''; ?>" title="<?php echo LANG_GALLERYPLUS_INFINITE ?? 'Infinite'; ?>">&#8734;</a>
-                <a href="<?php echo href_to('galleryplus') . '?mode=paged' . $cat_param; ?>" class="galleryplus-btn <?php echo $is_paged ? 'active' : ''; ?>" title="<?php echo LANG_PAGE ?? 'Pages'; ?>">&#9776;1</a>
+                <a href="<?php echo href_to('galleryplus') . '?mode=albums' . $cat_param; ?>" class="galleryplus-btn <?php echo $is_albums ? 'active' : ''; ?>" title="<?php echo (defined('LANG_GALLERYPLUS_ALBUMS') ? LANG_GALLERYPLUS_ALBUMS : 'Albums'); ?>">&#9776;</a>
+                <a href="<?php echo href_to('galleryplus') . '?mode=infinite' . $cat_param; ?>" class="galleryplus-btn <?php echo $is_infinite ? 'active' : ''; ?>" title="<?php echo (defined('LANG_GALLERYPLUS_INFINITE') ? LANG_GALLERYPLUS_INFINITE : 'Infinite'); ?>">&#8734;</a>
+                <a href="<?php echo href_to('galleryplus') . '?mode=paged' . $cat_param; ?>" class="galleryplus-btn <?php echo $is_paged ? 'active' : ''; ?>" title="<?php echo (defined('LANG_PAGE') ? LANG_PAGE : 'Pages'); ?>">&#9776;1</a>
             </div>
         </div>
     </div>
@@ -97,11 +97,11 @@
             <label class="galleryplus-select-all-label">
                 <input type="checkbox" id="galleryplus-select-all">
                 <span class="galleryplus-checkbox"></span>
-                <span><?php echo LANG_GALLERYPLUS_SELECT_ALL ?? 'Select all'; ?></span>
+                <span><?php echo (defined('LANG_GALLERYPLUS_SELECT_ALL') ? LANG_GALLERYPLUS_SELECT_ALL : 'Select all'); ?></span>
             </label>
             <span class="galleryplus-selection-count" id="galleryplus-selection-count"></span>
             <button class="galleryplus-btn galleryplus-delete-btn" id="galleryplus-delete-btn" style="display:none">
-                &#128465; <?php echo LANG_GALLERYPLUS_DELETE ?? 'Delete'; ?>
+                &#128465; <?php echo (defined('LANG_GALLERYPLUS_DELETE') ? LANG_GALLERYPLUS_DELETE : 'Delete'); ?>
             </button>
         </div>
     <?php } ?>
@@ -152,19 +152,19 @@
                                 <img src="<?php echo $a['cover_url'] ?: ''; ?>" alt="" loading="lazy" class="galleryplus-blurred" data-width="<?php echo $a['cover_width'] ?? 0; ?>" data-height="<?php echo $a['cover_height'] ?? 0; ?>" style="<?php echo $a['cover_url'] ? '' : 'display:none;'; ?>">
                                 <div class="galleryplus-adult-badge">18+</div>
                                 <?php if (!$a['cover_url']) { ?>
-                                    <div class="galleryplus-album-cover-empty" style="position:relative;z-index:1;"><?php echo LANG_GALLERYPLUS_NO_PHOTOS ?? 'No photos'; ?></div>
+                                    <div class="galleryplus-album-cover-empty" style="position:relative;z-index:1;"><?php echo (defined('LANG_GALLERYPLUS_NO_PHOTOS') ? LANG_GALLERYPLUS_NO_PHOTOS : 'No photos'); ?></div>
                                 <?php } ?>
                             <?php } elseif ($a['cover_url']) { ?>
                                 <img src="<?php echo $a['cover_url']; ?>" alt="<?php html($a['title']); ?>" loading="lazy" data-width="<?php echo $a['cover_width'] ?? 0; ?>" data-height="<?php echo $a['cover_height'] ?? 0; ?>">
                             <?php } else { ?>
-                                <div class="galleryplus-album-cover-empty"><?php echo LANG_GALLERYPLUS_NO_PHOTOS ?? 'No photos'; ?></div>
+                                <div class="galleryplus-album-cover-empty"><?php echo (defined('LANG_GALLERYPLUS_NO_PHOTOS') ? LANG_GALLERYPLUS_NO_PHOTOS : 'No photos'); ?></div>
                             <?php } ?>
                             <div class="galleryplus-album-info">
                                 <span class="galleryplus-album-title"><?php html($a['title']); ?></span>
                                 <?php if ($show_blur) { ?>
                                     <span class="galleryplus-album-adult-label">18+</span>
                                 <?php } ?>
-                                <span class="galleryplus-album-count"><?php echo $a['photo_count']; ?> <?php echo LANG_GALLERYPLUS_PHOTOS ?? 'photos'; ?></span>
+                                <span class="galleryplus-album-count"><?php echo $a['photo_count']; ?> <?php echo (defined('LANG_GALLERYPLUS_PHOTOS') ? LANG_GALLERYPLUS_PHOTOS : 'photos'); ?></span>
                                 <span class="galleryplus-album-likes">&#10084; <?php echo $a['likes_count'] ?? 0; ?></span>
                                 <?php if (!empty($a['user'])) { ?>
                                     <span class="galleryplus-album-user"><?php echo htmlspecialchars($a['user']['nickname'] ?? ''); ?></span>
@@ -432,7 +432,7 @@
     });
 
     function deleteAlbums(cbs) {
-        if (!confirm('<?php echo addslashes(LANG_GALLERYPLUS_CONFIRM_DELETE_ALBUMS ?? "Удалить выбранные альбомы?"); ?>')) return;
+        if (!confirm('<?php echo addslashes((defined('LANG_GALLERYPLUS_CONFIRM_DELETE_ALBUMS') ? LANG_GALLERYPLUS_CONFIRM_DELETE_ALBUMS : "Удалить выбранные альбомы?")); ?>')) return;
         var ids = [];
         for (var i = 0; i < cbs.length; i++) ids.push(parseInt(cbs[i].getAttribute('data-id')));
         deleteBtn.disabled = true;
@@ -462,7 +462,7 @@
     }
 
     function deletePhotos(cbs) {
-        if (!confirm('<?php echo addslashes(LANG_GALLERYPLUS_CONFIRM_DELETE ?? "Delete selected photos?"); ?>')) return;
+        if (!confirm('<?php echo addslashes((defined('LANG_GALLERYPLUS_CONFIRM_DELETE') ? LANG_GALLERYPLUS_CONFIRM_DELETE : "Delete selected photos?")); ?>')) return;
         var ids = [];
         for (var i = 0; i < cbs.length; i++) ids.push(parseInt(cbs[i].getAttribute('data-id')));
         deleteBtn.disabled = true;

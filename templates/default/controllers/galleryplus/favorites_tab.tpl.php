@@ -63,7 +63,7 @@
 
         <?php if ($has_next) { ?>
             <div class="galleryplus-loadmore-wrap">
-                <a href="<?php echo $page_url; ?>?page=<?php echo $page + 1; ?>" class="btn btn-secondary galleryplus-loadmore-btn"><?php echo LANG_SHOW_MORE ?? 'Show more'; ?></a>
+                <a href="<?php echo $page_url; ?>?page=<?php echo $page + 1; ?>" class="btn btn-secondary galleryplus-loadmore-btn"><?php echo (defined('LANG_SHOW_MORE') ? LANG_SHOW_MORE : 'Show more'); ?></a>
             </div>
         <?php } ?>
     <?php } ?>
@@ -83,7 +83,7 @@
     <a href="" class="galleryplus-viewer-title" target="_blank"><span class="galleryplus-viewer-title-icon"><?php echo string_replace_svg_icons('{regular%share-square}'); ?></span><span class="galleryplus-viewer-title-text"></span></a>
     <div class="galleryplus-viewer-desc">
         <span class="galleryplus-viewer-desc-text"></span>
-        <button class="galleryplus-viewer-desc-toggle" style="display:none" data-full-label="<?php echo LANG_GALLERYPLUS_SHOW_FULL_DESC ?? 'Show full'; ?>" data-collapse-label="<?php echo LANG_GALLERYPLUS_COLLAPSE_DESC ?? 'Collapse'; ?>"><?php echo LANG_GALLERYPLUS_SHOW_FULL_DESC ?? 'Show full'; ?></button>
+        <button class="galleryplus-viewer-desc-toggle" style="display:none" data-full-label="<?php echo (defined('LANG_GALLERYPLUS_SHOW_FULL_DESC') ? LANG_GALLERYPLUS_SHOW_FULL_DESC : 'Show full'); ?>" data-collapse-label="<?php echo (defined('LANG_GALLERYPLUS_COLLAPSE_DESC') ? LANG_GALLERYPLUS_COLLAPSE_DESC : 'Collapse'); ?>"><?php echo (defined('LANG_GALLERYPLUS_SHOW_FULL_DESC') ? LANG_GALLERYPLUS_SHOW_FULL_DESC : 'Show full'); ?></button>
     </div>
     <button class="galleryplus-viewer-nav galleryplus-viewer-prev" title="<?php echo defined('LANG_GALLERYPLUS_PREV') ? LANG_GALLERYPLUS_PREV : 'Previous'; ?>">&#8592;</button>
     <button class="galleryplus-viewer-nav galleryplus-viewer-next" title="<?php echo defined('LANG_GALLERYPLUS_NEXT') ? LANG_GALLERYPLUS_NEXT : 'Next'; ?>">&#8594;</button>

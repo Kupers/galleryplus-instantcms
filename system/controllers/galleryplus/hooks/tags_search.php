@@ -79,12 +79,12 @@ class onGalleryplusTagsSearch extends cmsAction {
                     $cover_html = '<img src="' . ($a['cover_url'] ?: '') . '" alt="" loading="lazy" class="galleryplus-blurred" data-width="' . ($a['cover_width'] ?? 0) . '" data-height="' . ($a['cover_height'] ?? 0) . '" style="' . ($a['cover_url'] ? '' : 'display:none;') . '">';
                     $cover_html .= '<div class="galleryplus-adult-badge">18+</div>';
                     if (!$a['cover_url']) {
-                        $cover_html .= '<div class="galleryplus-album-cover-empty" style="position:relative;z-index:1;">' . (LANG_GALLERYPLUS_NO_PHOTOS ?? 'No photos') . '</div>';
+                        $cover_html .= '<div class="galleryplus-album-cover-empty" style="position:relative;z-index:1;">' . ((defined('LANG_GALLERYPLUS_NO_PHOTOS') ? LANG_GALLERYPLUS_NO_PHOTOS : 'No photos')) . '</div>';
                     }
                 } elseif ($a['cover_url']) {
                     $cover_html = '<img src="' . $a['cover_url'] . '" alt="' . htmlspecialchars($a['title']) . '" loading="lazy" data-width="' . ($a['cover_width'] ?? 0) . '" data-height="' . ($a['cover_height'] ?? 0) . '">';
                 } else {
-                    $cover_html = '<div class="galleryplus-album-cover-empty">' . (LANG_GALLERYPLUS_NO_PHOTOS ?? 'No photos') . '</div>';
+                    $cover_html = '<div class="galleryplus-album-cover-empty">' . ((defined('LANG_GALLERYPLUS_NO_PHOTOS') ? LANG_GALLERYPLUS_NO_PHOTOS : 'No photos')) . '</div>';
                 }
                 $html .= '<a href="' . $a['url'] . '" class="galleryplus-album-card' . $adult_class . '">';
                 $html .= '<div class="galleryplus-album-cover">' . $cover_html;
@@ -93,7 +93,7 @@ class onGalleryplusTagsSearch extends cmsAction {
                 if ($show_blur) {
                     $html .= '<span class="galleryplus-album-adult-label">18+</span>';
                 }
-                $html .= '<span class="galleryplus-album-count">' . ($a['photo_count'] ?? 0) . ' ' . (LANG_GALLERYPLUS_PHOTOS ?? 'photos') . '</span>';
+                $html .= '<span class="galleryplus-album-count">' . ($a['photo_count'] ?? 0) . ' ' . ((defined('LANG_GALLERYPLUS_PHOTOS') ? LANG_GALLERYPLUS_PHOTOS : 'photos')) . '</span>';
                 $html .= '<span class="galleryplus-album-likes">&#10084; ' . ($a['likes_count'] ?? 0) . '</span>';
                 $html .= '</div></div></a>';
             }
@@ -147,18 +147,18 @@ class onGalleryplusTagsSearch extends cmsAction {
             $html .= '<label class="galleryplus-select-all-label">';
             $html .= '<input type="checkbox" id="galleryplus-select-all">';
             $html .= '<span class="galleryplus-checkbox"></span>';
-            $html .= '<span>' . (LANG_GALLERYPLUS_SELECT_ALL ?? 'Select all') . '</span>';
+            $html .= '<span>' . ((defined('LANG_GALLERYPLUS_SELECT_ALL') ? LANG_GALLERYPLUS_SELECT_ALL : 'Select all')) . '</span>';
             $html .= '</label>';
             $html .= '<span class="galleryplus-selection-count" id="galleryplus-selection-count"></span>';
             if ($user_albums) {
                 $html .= '<select class="form-control galleryplus-move-select" id="galleryplus-move-album" style="width:auto;display:none;padding:2px 8px;font-size:13px;">';
-                $html .= '<option value="">' . (LANG_GALLERYPLUS_MOVE_TO_ALBUM ?? 'Переместить в альбом') . '...</option>';
+                $html .= '<option value="">' . ((defined('LANG_GALLERYPLUS_MOVE_TO_ALBUM') ? LANG_GALLERYPLUS_MOVE_TO_ALBUM : 'Переместить в альбом')) . '...</option>';
                 foreach ($user_albums as $ua) {
                     $html .= '<option value="' . (int)$ua['id'] . '">' . htmlspecialchars($ua['title']) . '</option>';
                 }
                 $html .= '</select>';
             }
-            $html .= '<button class="galleryplus-btn galleryplus-delete-btn" id="galleryplus-delete-btn" style="display:none">&#128465; ' . (LANG_GALLERYPLUS_DELETE ?? 'Delete') . '</button>';
+            $html .= '<button class="galleryplus-btn galleryplus-delete-btn" id="galleryplus-delete-btn" style="display:none">&#128465; ' . ((defined('LANG_GALLERYPLUS_DELETE') ? LANG_GALLERYPLUS_DELETE : 'Delete')) . '</button>';
             $html .= '</div>';
         }
 
@@ -216,8 +216,8 @@ class onGalleryplusTagsSearch extends cmsAction {
 
         if ($can_select) {
             $save_url = href_to('galleryplus', 'save');
-            $confirm_delete = addslashes(LANG_GALLERYPLUS_CONFIRM_DELETE ?? 'Delete selected photos?');
-            $confirm_move = addslashes(LANG_GALLERYPLUS_CONFIRM_MOVE ?? 'Переместить выбранные фото?');
+            $confirm_delete = addslashes((defined('LANG_GALLERYPLUS_CONFIRM_DELETE') ? LANG_GALLERYPLUS_CONFIRM_DELETE : 'Delete selected photos?'));
+            $confirm_move = addslashes((defined('LANG_GALLERYPLUS_CONFIRM_MOVE') ? LANG_GALLERYPLUS_CONFIRM_MOVE : 'Переместить выбранные фото?'));
             $html .= '<script>
 (function() {
     var bar = document.getElementById("galleryplus-selection-bar");

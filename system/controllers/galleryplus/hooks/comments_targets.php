@@ -6,8 +6,8 @@ class onGalleryplusCommentsTargets extends cmsAction {
         return [
             'name'  => 'galleryplus',
             'types' => [
-                'galleryplus:photo' => LANG_GALLERYPLUS_PHOTO ?? 'Photos',
-                'galleryplus:album' => LANG_GALLERYPLUS_ALBUM ?? 'Albums',
+                'galleryplus:photo' => (defined('LANG_GALLERYPLUS_PHOTO') ? LANG_GALLERYPLUS_PHOTO : 'Photos'),
+                'galleryplus:album' => (defined('LANG_GALLERYPLUS_ALBUM') ? LANG_GALLERYPLUS_ALBUM : 'Albums'),
             ]
         ];
     }

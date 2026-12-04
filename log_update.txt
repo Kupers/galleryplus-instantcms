@@ -1,3 +1,9 @@
+04.12.2026 — Фикс английской локализации (dev, версия 1.5.1)
+- Причина: при переключении сайта на английский /galleryplus отдавал HTTP 500 и страница обрывалась до HTML-обёртки (ломались стили). В en-файле не хватало констант LANG_GALLERYPLUS_CONFIRM_DELETE_ALBUMS (используется в index.tpl.php) и LANG_GALLERYPLUS_EXIF — undefined constant валил рендер.
+- package/system/languages/en/controllers/galleryplus/galleryplus.php: добавлены обе константы.
+- Заменён нерабочий фолбэк вида LANG_X ?? '...' на (defined('LANG_X') ? LANG_X : '...') в шаблонах и хуках (145 замен в 15 файлах) — защита от отсутствующих констант в любой локали.
+- Деплой на test: tf/deploy_gp_lang_fix.ps1 -Site test -BumpConfig. Проверено на английском: /galleryplus, explore/*, upload, режимы albums/infinite/paged, страницы фото и альбомов — 200, CSS/JS на месте, ошибок в консоли нет.
+
 20.11.2026 — Релиз 1.5.1 (update)
 - Исправление логики премодерации: в upload.php корректный учёт опции auto_approve; удалено автоудаление auto_approve из install.php.
 - Исправление блюра 18+ для админов/контент-модераторов в листингах (model.php applyAdultFilter).

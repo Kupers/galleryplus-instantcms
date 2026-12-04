@@ -161,6 +161,7 @@ define('LANG_GALLERYPLUS_SHOW_ADULT_TO_GUESTS',   'Show 18+ to unregistered user
     define('LANG_GALLERYPLUS_SELECT_ALL',    'Select all');
     define('LANG_GALLERYPLUS_DELETE',        'Delete');
     define('LANG_GALLERYPLUS_CONFIRM_DELETE','Delete selected photos?');
+    define('LANG_GALLERYPLUS_CONFIRM_DELETE_ALBUMS', 'Delete selected albums with all their photos?');
 
     define('LANG_GALLERYPLUS_MOVE_TO_ALBUM', 'Move to album');
     define('LANG_GALLERYPLUS_CONFIRM_MOVE', 'Move selected photos?');
@@ -170,6 +171,7 @@ define('LANG_GALLERYPLUS_SHOW_ADULT_TO_GUESTS',   'Show 18+ to unregistered user
     define('LANG_GALLERYPLUS_ADD_TAGS_APPLIED', 'Tags added');
     define('LANG_GALLERYPLUS_ADD_TAGS_ERROR',   'Could not add tags');
 
+    define('LANG_GALLERYPLUS_EXIF',                   'EXIF');
     define('LANG_GALLERYPLUS_DELETE_EXIF',             'Delete EXIF');
     define('LANG_GALLERYPLUS_EXIF_CAMERA',            'Camera');
     define('LANG_GALLERYPLUS_EXIF_DATE',              'Date');

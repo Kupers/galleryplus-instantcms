@@ -79,10 +79,10 @@
             <?php $has_prev = !empty($prev_photo); $has_next = !empty($next_photo); ?>
             <?php if ($has_prev || $has_next) { ?>
                 <?php if ($has_prev) { ?>
-                    <a href="<?php echo $prev_photo['url']; ?>" class="galleryplus-nav-btn galleryplus-nav-prev" title="<?php html($prev_photo['title']); ?>">&#8592; <?php echo LANG_GALLERYPLUS_PREV ?? 'Назад'; ?></a>
+                    <a href="<?php echo $prev_photo['url']; ?>" class="galleryplus-nav-btn galleryplus-nav-prev" title="<?php html($prev_photo['title']); ?>">&#8592; <?php echo (defined('LANG_GALLERYPLUS_PREV') ? LANG_GALLERYPLUS_PREV : 'Назад'); ?></a>
                 <?php } ?>
                 <?php if ($has_next) { ?>
-                    <a href="<?php echo $next_photo['url']; ?>" class="galleryplus-nav-btn galleryplus-nav-next" title="<?php html($next_photo['title']); ?>"><?php echo LANG_GALLERYPLUS_NEXT ?? 'Вперед'; ?> &#8594;</a>
+                    <a href="<?php echo $next_photo['url']; ?>" class="galleryplus-nav-btn galleryplus-nav-next" title="<?php html($next_photo['title']); ?>"><?php echo (defined('LANG_GALLERYPLUS_NEXT') ? LANG_GALLERYPLUS_NEXT : 'Вперед'); ?> &#8594;</a>
                 <?php } ?>
             <?php } ?>
         </div>
@@ -142,7 +142,7 @@
 
         <?php if (!empty($photo['album'])) { ?>
             <div class="galleryplus-view-album">
-                <a href="<?php echo $photo['album']['url']; ?>"><?php echo LANG_GALLERYPLUS_IN_ALBUM ?? 'In album'; ?>: <?php html($photo['album']['title']); ?></a>
+                <a href="<?php echo $photo['album']['url']; ?>"><?php echo (defined('LANG_GALLERYPLUS_IN_ALBUM') ? LANG_GALLERYPLUS_IN_ALBUM : 'In album'); ?>: <?php html($photo['album']['title']); ?></a>
             </div>
         <?php } ?>
     </div>
@@ -151,12 +151,12 @@
     <?php if (!$is_blurred && !$is_paid_blurred) { ?>
     <div class="galleryplus-tabs">
         <div class="galleryplus-tabs-nav">
-            <button class="active" data-tab="about"><?php echo LANG_GALLERYPLUS_TAB_ABOUT ?? 'About'; ?></button>
+            <button class="active" data-tab="about"><?php echo (defined('LANG_GALLERYPLUS_TAB_ABOUT') ? LANG_GALLERYPLUS_TAB_ABOUT : 'About'); ?></button>
             <?php if ($has_embed && !empty($show_embed_codes)) { ?>
-                <button data-tab="embed"><?php echo LANG_GALLERYPLUS_EMBED ?? 'Embed'; ?></button>
+                <button data-tab="embed"><?php echo (defined('LANG_GALLERYPLUS_EMBED') ? LANG_GALLERYPLUS_EMBED : 'Embed'); ?></button>
             <?php } ?>
             <?php if ($has_exif && empty($hide_exif)) { ?>
-                <button data-tab="exif"><?php echo LANG_GALLERYPLUS_TAB_EXIF ?? 'EXIF'; ?></button>
+                <button data-tab="exif"><?php echo (defined('LANG_GALLERYPLUS_TAB_EXIF') ? LANG_GALLERYPLUS_TAB_EXIF : 'EXIF'); ?></button>
             <?php } ?>
         </div>
     </div>
@@ -169,7 +169,7 @@
                     <button type="button" class="galleryplus-desc-copy" data-copy-desc data-copied="<?php echo defined('LANG_GALLERYPLUS_COPY_DESC_COPIED') ? LANG_GALLERYPLUS_COPY_DESC_COPIED : 'Описание скопировано'; ?>"><?php echo defined('LANG_GALLERYPLUS_COPY_DESC') ? LANG_GALLERYPLUS_COPY_DESC : 'Копировать описание'; ?></button>
                 <?php } ?>
             <?php } else { ?>
-                <p class="text-muted"><?php echo LANG_GALLERYPLUS_NO_DESC ?? 'No description'; ?></p>
+                <p class="text-muted"><?php echo (defined('LANG_GALLERYPLUS_NO_DESC') ? LANG_GALLERYPLUS_NO_DESC : 'No description'); ?></p>
             <?php } ?>
         </div>
 
